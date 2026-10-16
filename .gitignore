@@ -1,0 +1,43 @@
+﻿# ===== Variaveis de ambiente / segredos =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ===== Java / Spring Boot =====
+target/
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.log
+hs_err_pid*
+HELP.md
+
+# ===== Node / React =====
+node_modules/
+dist/
+coverage/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== IDEs =====
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.settings/
+.project
+.classpath
+bin/
+out/
+
+# ===== Sistema operacional =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Docker (volumes locais) =====
+postgres-data/
