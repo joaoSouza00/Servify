@@ -34,21 +34,44 @@ Protótipos visuais em [`docs/design/telas`](docs/design/telas).
 |---|---|
 | Backend | Java 21, Spring Boot 3, Spring Security (JWT), Spring Data JPA, Bean Validation |
 | Banco de dados | PostgreSQL, Flyway (migrations) |
-| Mídia | Cloudinary / AWS S3 |
+| Mídia | Cloudinary |
 | Frontend | React, TypeScript, Vite, Tailwind CSS |
 | Qualidade | JUnit 5, Mockito, Testcontainers, Swagger/OpenAPI |
 | DevOps | Docker, Docker Compose, GitHub Actions |
 
 ## Estrutura do repositório
 
+```
+Servify/
+├── backend/          # API REST em Spring Boot
+├── frontend/         # Aplicação web em React
+├── docs/
+│   ├── requisitos.md     # Requisitos, regras de negócio e user stories
+│   ├── modelo-dados.md   # Modelo de dados e decisões de modelagem
+│   ├── diagramas/        # DER (dbdiagram.io)
+│   ├── adr/              # Registros de decisão de arquitetura
+│   └── design/telas/     # Protótipos de telas
+└── scripts/          # Automações do projeto
+```
+
+## Documentação
+
+- [Requisitos e regras de negócio](docs/requisitos.md)
+- [Modelo de dados](docs/modelo-dados.md)
+- [Decisões de arquitetura (ADRs)](docs/adr/README.md)
+
 ## Roadmap
 
-- [ ] **Sprint 0** — Documentação, modelagem de dados e setup do ambiente
-- [ ] **Sprint 1** — Autenticação, autorização e perfis
-- [ ] **Sprint 2** — Portfólio e upload de imagens
-- [ ] **Sprint 3** — Avaliações e reputação
-- [ ] **Sprint 4** — Busca, filtros e contato via WhatsApp
-- [ ] **Sprint 5** — Testes, deploy e refinamentos
+Sprints de 1 semana. Entrega do MVP: **11/01/2027**.
+
+| Sprint | Período | Entrega | Status |
+|---|---|---|---|
+| 0 | até 07/12/2026 | Documentação, modelagem e setup do ambiente | 🟡 Em andamento |
+| 1 | 08/12 – 14/12 | Autenticação, autorização e perfis | ⚪ |
+| 2 | 15/12 – 21/12 | Portfólio e upload de imagens | ⚪ |
+| 3 | 22/12 – 28/12 | Avaliações e reputação | ⚪ |
+| 4 | 29/12 – 04/01 | Busca, filtros e contato via WhatsApp | ⚪ |
+| 5 | 05/01 – 11/01 | Exclusão de conta, redefinição de senha, testes e deploy | ⚪ |
 
 **Pós-MVP:** app mobile (React Native/Expo), busca por geolocalização (PostGIS), agendamento, favoritos.
 
