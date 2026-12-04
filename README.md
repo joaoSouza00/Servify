@@ -4,7 +4,7 @@
 
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-0F766E)
 ![Java](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3-6DB33F)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB)
 
@@ -32,7 +32,7 @@ Protótipos visuais em [`docs/design/telas`](docs/design/telas).
 
 | Camada | Tecnologias |
 |---|---|
-| Backend | Java 21, Spring Boot 3, Spring Security (JWT), Spring Data JPA, Bean Validation |
+| Backend | Java 21, Spring Boot 4.2, Spring Security (JWT), Spring Data JPA, Bean Validation |
 | Banco de dados | PostgreSQL, Flyway (migrations) |
 | Mídia | Cloudinary |
 | Frontend | React, TypeScript, Vite, Tailwind CSS |
@@ -77,7 +77,21 @@ Sprints de 1 semana. Entrega do MVP: **11/01/2027**.
 
 ## Como executar
 
-_Instruções serão adicionadas na Sprint 1._
+Pré-requisitos: **JDK 21** e **Docker Desktop**.
+
+```bash
+# 1. Variáveis de ambiente
+cp .env.example .env          # ajuste a senha do banco
+
+# 2. Banco de dados
+docker compose up -d
+
+# 3. API (na pasta backend)
+cd backend
+./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
+```
+
+A API sobe em `http://localhost:8080`. Health check: `http://localhost:8080/actuator/health`.
 
 ## Autor
 

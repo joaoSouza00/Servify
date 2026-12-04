@@ -17,7 +17,7 @@ O Servify é um projeto individual de portfólio, com MVP previsto para janeiro 
 
 | Camada | Escolha |
 |---|---|
-| Backend | Java 21 + Spring Boot 3 (Web, Security, Data JPA, Validation) |
+| Backend | Java 21 + Spring Boot 4.2 (Web, Security, Data JPA, Validation) |
 | Banco de dados | PostgreSQL 16, schema versionado com Flyway |
 | Frontend | React + TypeScript + Vite + Tailwind CSS (web responsivo) |
 | Testes | JUnit 5, Mockito e Testcontainers (backend); Vitest e React Testing Library (frontend) |
@@ -27,6 +27,7 @@ O Servify é um projeto individual de portfólio, com MVP previsto para janeiro 
 
 ## Alternativas consideradas
 
+- **Spring Boot 3.5:** mais material de estudo disponível, mas o suporte open source terminou em 30/06/2026. Começar um projeto novo numa versão sem correções de segurança contradiz os requisitos de segurança do projeto.
 - **NestJS + Prisma (TypeScript ponta a ponta):** já conhecida por mim (Studify), mais rápida de começar. Descartada porque o objetivo de portfólio é mostrar domínio de Java/Spring, que concentra mais vagas corporativas.
 - **App mobile com React Native/Expo no MVP:** dobraria o trabalho de frontend. Fica para depois do MVP, consumindo a mesma API.
 - **Next.js:** renderização no servidor ajudaria no SEO da página pública, mas adiciona uma camada de complexidade desnecessária para o MVP. Pode ser reavaliado se a página pública precisar ser indexada.
