@@ -2,6 +2,7 @@
 
 > Plataforma de portfólio e reputação para prestadores de serviço. Conecta clientes a profissionais por meio de vitrine visual de trabalhos, avaliações verificadas e contato direto.
 
+![CI](https://github.com/joaoSouza00/Servify/actions/workflows/ci.yml/badge.svg)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-0F766E)
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F)
@@ -77,7 +78,7 @@ Sprints de 1 semana. Entrega do MVP: **11/01/2027**.
 
 ## Como executar
 
-Pré-requisitos: **JDK 21** e **Docker Desktop**.
+Pré-requisitos: **JDK 21**, **Docker Desktop** e **Node.js 22+**.
 
 ```bash
 # 1. Variáveis de ambiente
@@ -89,6 +90,11 @@ docker compose up -d
 # 3. API (na pasta backend)
 cd backend
 ./mvnw spring-boot:run        # Windows: .\mvnw.cmd spring-boot:run
+
+# 4. Web (em outro terminal, na pasta frontend)
+cd frontend
+npm install
+npm run dev                   # http://localhost:5173
 ```
 
 A API sobe em `http://localhost:8080`. Health check: `http://localhost:8080/actuator/health`.
