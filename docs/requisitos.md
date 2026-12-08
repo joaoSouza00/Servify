@@ -99,7 +99,7 @@ Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio
 | ID | Regra |
 |---|---|
 | RN01 | O e-mail é único no sistema e comparado sem diferenciar maiúsculas de minúsculas. |
-| RN02 | A senha deve ter no mínimo 8 caracteres, com pelo menos uma letra e um número. |
+| RN02 | A senha deve ter de 8 a 72 caracteres, com pelo menos uma letra e um número. O máximo de 72 vem do BCrypt, que ignora o que passar disso. |
 | RN03 | O tipo de conta (Cliente ou Prestador) é escolhido no cadastro e não pode ser alterado no MVP. |
 
 ### Prestador

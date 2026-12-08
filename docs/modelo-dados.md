@@ -41,7 +41,7 @@ Banco: **PostgreSQL 16**. Evolução do schema exclusivamente por migrations Fly
 |---|---|---|
 | id | `uuid` | PK |
 | name | `varchar(100)` | NOT NULL |
-| email | `varchar(254)` | NOT NULL, UNIQUE. Normalizado para minúsculo na aplicação (RN01) |
+| email | `varchar(254)` | NOT NULL, UNIQUE, `CHECK (email = lower(email))`. Normalizado para minúsculo na aplicação; o banco garante (RN01) |
 | password_hash | `varchar(100)` | NOT NULL. BCrypt gera 60 caracteres; a folga permite trocar o algoritmo no futuro |
 | role | `varchar(10)` | NOT NULL, `CHECK (role IN ('CLIENT','PROVIDER'))` |
 | created_at | `timestamptz` | NOT NULL, DEFAULT `now()` |

@@ -1,0 +1,5 @@
+# Perfil usado pelos testes (@IntegrationTest). O banco vem do Testcontainers.
+servify:
+  security:
+    jwt:
+      secret: chave-apenas-para-testes-com-mais-de-32-caracteres
