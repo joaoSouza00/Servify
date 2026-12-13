@@ -20,7 +20,7 @@ A API precisa autenticar Clientes e Prestadores (RF01–RF04) e autorizar açõe
 3. **Rotação:** a cada renovação, o refresh token usado é revogado e um novo é emitido. Se um token já revogado for reapresentado, todas as sessões do usuário são revogadas (indício de roubo).
 4. **No frontend:** o access token fica só em memória; o refresh token vai em cookie `HttpOnly`, `Secure`, `SameSite=Strict`, inacessível ao JavaScript.
 5. **Senhas** com BCrypt (custo 12) (RNF01).
-6. **Limite de tentativas de login:** 5 por e-mail a cada 15 minutos, controlado em memória (Bucket4j) (RNF04).
+6. **Limite de tentativas de login:** 5 tentativas **erradas** por e-mail numa janela deslizante de 15 minutos, controlado em memória com Caffeine (RNF04). A resposta 429 traz o cabeçalho `Retry-After`. Um login correto zera o contador.
 7. A chave de assinatura do JWT vem da variável de ambiente `JWT_SECRET`.
 
 ## Alternativas consideradas
@@ -28,6 +28,7 @@ A API precisa autenticar Clientes e Prestadores (RF01–RF04) e autorizar açõe
 - **Sessão no servidor (cookie de sessão do Spring):** mais simples e revogável, mas exige estado compartilhado entre instâncias e não serve bem a um app mobile.
 - **Apenas JWT, sem refresh token:** um token de longa duração não pode ser revogado antes de expirar; um de curta duração obriga o usuário a logar o tempo todo.
 - **Guardar tokens no `localStorage`:** fica exposto a qualquer script injetado (XSS). Descartado.
+- **Bucket4j para o limite de tentativas** (escolha inicial desta ADR): o token bucket conta todas as requisições, mas a regra conta só as tentativas erradas e precisa zerar o contador quando o login dá certo. Uma janela deslizante com Caffeine expressa a regra diretamente, em poucas linhas e sem dependência a mais.
 - **Provedor externo (Keycloak, Auth0):** robusto, mas a implementação própria é parte do aprendizado demonstrado no portfólio e evita dependência e custo no MVP.
 
 ## Consequências

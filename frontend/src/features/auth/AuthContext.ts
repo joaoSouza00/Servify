@@ -6,10 +6,17 @@ export type Session = {
   user: User
 }
 
+/**
+ * - `loading`: verificando se existe uma sessão (cookie de refresh) ao abrir o app;
+ * - `authenticated` / `anonymous`: resultado dessa verificação ou de login/logout.
+ */
+export type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
+
 export type AuthContextValue = {
+  status: AuthStatus
   session: Session | null
   signIn: (response: AuthResponse) => void
-  signOut: () => void
+  signOut: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)
