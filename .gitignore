@@ -41,3 +41,6 @@ desktop.ini
 
 # ===== Docker (volumes locais) =====
 postgres-data/
+
+# ===== Imagens enviadas em desenvolvimento (armazenamento local) =====
+backend/uploads/

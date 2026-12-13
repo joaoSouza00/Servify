@@ -15,6 +15,11 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      # O limite de 5 MB por imagem (RN08) é validado na aplicação, com mensagem clara.
+      max-file-size: 6MB
+      max-request-size: 35MB
 
 servify:
   security:
@@ -24,6 +29,11 @@ servify:
       issuer: servify-api
       access-token-ttl: 15m
       refresh-token-ttl: 7d
+  storage:
+    # Com CLOUDINARY_URL no .env as imagens vão para o Cloudinary (ADR-003);
+    # sem ela, ficam numa pasta local (só para desenvolvimento).
+    cloudinary-url: ${CLOUDINARY_URL:}
+    local-dir: uploads
 
 server:
   error:

@@ -3,3 +3,7 @@ servify:
   security:
     jwt:
       secret: chave-apenas-para-testes-com-mais-de-32-caracteres
+  storage:
+    # Os testes nunca enviam imagens para o Cloudinary.
+    cloudinary-url: ""
+    local-dir: ${java.io.tmpdir}/servify-test-uploads

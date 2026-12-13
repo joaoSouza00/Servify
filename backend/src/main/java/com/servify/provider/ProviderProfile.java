@@ -88,6 +88,12 @@ public class ProviderProfile {
         this.completed = isComplete();
     }
 
+    void changeAvatar(String url, String publicId) {
+        this.avatarUrl = url;
+        this.avatarPublicId = publicId;
+        this.completed = isComplete();
+    }
+
     /** RN05: foto, categoria, cidade e WhatsApp. */
     private boolean isComplete() {
         return avatarUrl != null && category != null && city != null && whatsapp != null;

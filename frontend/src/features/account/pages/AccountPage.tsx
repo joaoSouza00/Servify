@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router'
 import briefcaseIcon from '../../../assets/icons/briefcase.svg'
+import imagePlusIcon from '../../../assets/icons/image-plus.svg'
 import lockIcon from '../../../assets/icons/lock.svg'
 import logOutIcon from '../../../assets/icons/log-out.svg'
 import userIcon from '../../../assets/icons/user-field.svg'
@@ -53,7 +54,10 @@ export function AccountPage() {
           className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"
         >
           {isProvider && (
-            <MenuRow to="/perfil-profissional" icon={briefcaseIcon} label="Perfil profissional" />
+            <>
+              <MenuRow to="/publicar" icon={imagePlusIcon} label="Nova publicação" />
+              <MenuRow to="/perfil-profissional" icon={briefcaseIcon} label="Perfil profissional" />
+            </>
           )}
           <MenuRow to="/conta/dados" icon={userIcon} label="Editar dados" />
           <MenuRow to="/conta/senha" icon={lockIcon} label="Alterar senha" />

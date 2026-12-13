@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import cameraIcon from '../../../assets/icons/camera.svg'
@@ -15,9 +15,10 @@ import { TextField } from '../../../components/ui/TextField'
 import { TopBar } from '../../../components/ui/TopBar'
 import { errorMessage } from '../../../lib/api'
 import { applyFieldErrors } from '../../../lib/forms'
+import { imageError, ACCEPTED_IMAGE_TYPES } from '../../../lib/images'
 import { formatWhatsApp, normalizeWhatsApp } from '../../../lib/whatsapp'
 import { useAuth } from '../../auth/AuthContext'
-import { getCategories, getProviderProfile, saveProviderProfile } from '../api'
+import { changeAvatar, getCategories, getProviderProfile, saveProviderProfile } from '../api'
 import {
   providerProfileSchema,
   type ProviderProfileData,
@@ -43,6 +44,10 @@ export function ProviderProfilePage() {
   const [profile, setProfile] = useState<ProviderProfile | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [formError, setFormError] = useState<string | null>(null)
+  const [avatarFile, setAvatarFile] = useState<File | null>(null)
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const [avatarError, setAvatarError] = useState<string | null>(null)
+  const avatarInputId = useId()
 
   const {
     register,
@@ -89,19 +94,49 @@ export function ProviderProfilePage() {
     }
   }, [request, reset])
 
+  useEffect(
+    () => () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview)
+    },
+    [avatarPreview],
+  )
+
+  async function chooseAvatar(file: File | undefined) {
+    if (!file) return
+    const error = await imageError(file)
+    setAvatarError(error)
+    if (error) return
+    setAvatarFile(file)
+    setAvatarPreview(URL.createObjectURL(file))
+  }
+
   async function onSubmit(data: ProviderProfileData) {
     setFormError(null)
     try {
-      const saved = await saveProviderProfile(request, {
+      let saved = await saveProviderProfile(request, {
         ...data,
         whatsapp: normalizeWhatsApp(data.whatsapp) ?? data.whatsapp,
       })
+      if (avatarFile) {
+        try {
+          saved = await changeAvatar(request, avatarFile)
+        } catch (error) {
+          setProfile(saved)
+          setAvatarError(
+            errorMessage(
+              error,
+              'Os dados foram salvos, mas a foto não foi enviada. Tente de novo.',
+            ),
+          )
+          return
+        }
+      }
       navigate('/conta', {
         replace: true,
         state: {
           message: saved.completed
             ? 'Perfil profissional salvo.'
-            : 'Perfil profissional salvo! Falta só a foto para você aparecer nas buscas. O envio de fotos chega em breve.',
+            : 'Perfil profissional salvo! Adicione uma foto para aparecer nas buscas.',
         },
       })
     } catch (error) {
@@ -143,15 +178,38 @@ export function ProviderProfilePage() {
           {formError && <Alert tone="error">{formError}</Alert>}
 
           <div className="flex items-center gap-4 py-1">
-            <span className="flex size-18 items-center justify-center rounded-full border border-dashed border-slate-200 bg-slate-100 text-slate-500">
-              <Icon src={cameraIcon} size={32} />
-            </span>
+            {avatarPreview || profile?.avatarUrl ? (
+              <img
+                src={avatarPreview ?? profile?.avatarUrl ?? ''}
+                alt="Foto de perfil"
+                className="size-18 shrink-0 rounded-full object-cover"
+              />
+            ) : (
+              <span className="flex size-18 shrink-0 items-center justify-center rounded-full border border-dashed border-slate-200 bg-slate-100 text-slate-500">
+                <Icon src={cameraIcon} size={32} />
+              </span>
+            )}
             <div className="flex flex-col gap-1">
               <p className="text-sm font-semibold text-slate-900">Foto de perfil</p>
-              <p className="text-xs text-slate-500">JPG, PNG ou WEBP, até 5 MB</p>
-              <p className="text-xs font-medium text-slate-400">
-                Envio de foto disponível em breve
+              <p className={`text-xs ${avatarError ? 'text-red-600' : 'text-slate-500'}`}>
+                {avatarError ?? 'JPG, PNG ou WEBP, até 5 MB'}
               </p>
+              <label
+                htmlFor={avatarInputId}
+                className="text-brand-700 has-focus-visible:outline-brand-700 cursor-pointer text-xs font-medium hover:underline has-focus-visible:outline-2"
+              >
+                {avatarPreview || profile?.avatarUrl ? 'Trocar foto' : 'Escolher foto'}
+                <input
+                  id={avatarInputId}
+                  type="file"
+                  accept={ACCEPTED_IMAGE_TYPES.join(',')}
+                  className="sr-only"
+                  onChange={(event) => {
+                    chooseAvatar(event.target.files?.[0])
+                    event.target.value = ''
+                  }}
+                />
+              </label>
             </div>
           </div>
 

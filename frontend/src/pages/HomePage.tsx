@@ -25,12 +25,22 @@ export function HomePage() {
             Olá, <strong className="text-slate-900">{session.user.name}</strong>! Você entrou como{' '}
             {session.user.role === 'PROVIDER' ? 'prestador' : 'cliente'}.
           </p>
-          <Link
-            to="/conta"
-            className="bg-brand-700 hover:bg-brand-800 rounded-xl px-5 py-2.5 font-medium text-white"
-          >
-            Minha conta
-          </Link>
+          <div className="flex gap-3">
+            {session.user.role === 'PROVIDER' && (
+              <Link
+                to="/publicar"
+                className="bg-brand-700 hover:bg-brand-800 rounded-xl px-5 py-2.5 font-medium text-white"
+              >
+                Nova publicação
+              </Link>
+            )}
+            <Link
+              to="/conta"
+              className="border-brand-700 text-brand-700 hover:bg-brand-50 rounded-xl border px-5 py-2.5 font-medium"
+            >
+              Minha conta
+            </Link>
+          </div>
           <button
             type="button"
             onClick={handleSignOut}
