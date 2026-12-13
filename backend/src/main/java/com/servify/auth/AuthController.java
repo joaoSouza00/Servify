@@ -1,10 +1,10 @@
 package com.servify.auth;
 
+import static com.servify.auth.SessionResponses.withSession;
+
 import com.servify.auth.dto.AuthResponse;
 import com.servify.auth.dto.LoginRequest;
 import com.servify.auth.dto.RegisterRequest;
-import com.servify.auth.dto.UserResponse;
-import com.servify.auth.token.IssuedTokens;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -57,17 +57,5 @@ public class AuthController {
         return ResponseEntity.noContent()
                 .header(HttpHeaders.SET_COOKIE, RefreshTokenCookie.cleared().toString())
                 .build();
-    }
-
-    private static ResponseEntity<AuthResponse> withSession(
-            ResponseEntity.BodyBuilder response, AuthService.AuthSession session) {
-        IssuedTokens tokens = session.tokens();
-        return response
-                .header(HttpHeaders.SET_COOKIE,
-                        RefreshTokenCookie.of(tokens.refreshToken(), tokens.refreshTokenTtl()).toString())
-                .body(AuthResponse.bearer(
-                        tokens.accessToken(),
-                        tokens.accessTokenTtl().toSeconds(),
-                        UserResponse.from(session.user())));
     }
 }

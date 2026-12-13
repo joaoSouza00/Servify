@@ -36,6 +36,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ResponseEntity.status(ex.getStatus()).headers(ex.getHeaders()).body(problem);
     }
 
+    @ExceptionHandler(InvalidFieldException.class)
+    ProblemDetail handleInvalidField(InvalidFieldException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST, "Um ou mais campos são inválidos.");
+        problem.setTitle(ex.getTitle());
+        problem.setProperty("errors", List.of(new FieldError(ex.getField(), ex.getMessage())));
+        return problem;
+    }
+
     /** Usuário autenticado, mas sem permissão (ex.: Cliente tentando publicar — RN07). */
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail handleAccessDenied(AccessDeniedException ex) {

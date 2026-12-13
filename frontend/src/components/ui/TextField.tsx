@@ -3,7 +3,7 @@ import { Icon } from './Icon'
 
 type TextFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string
-  icon: string
+  icon?: string
   error?: string
   /** Texto de ajuda exibido abaixo do campo quando não há erro. */
   hint?: string
@@ -18,7 +18,7 @@ export function TextField({ label, icon, error, hint, id, ref, ...props }: TextF
   const message = error ?? hint
 
   return (
-    <div className="flex w-full flex-col gap-1">
+    <div className="flex w-full min-w-0 flex-col gap-1">
       <label htmlFor={inputId} className="text-xs font-medium text-slate-900">
         {label}
       </label>
@@ -29,7 +29,7 @@ export function TextField({ label, icon, error, hint, id, ref, ...props }: TextF
             : 'focus-within:border-brand-700 border-slate-200 text-slate-500'
         }`}
       >
-        <Icon src={icon} size={20} />
+        {icon && <Icon src={icon} size={20} />}
         <input
           ref={ref}
           id={inputId}

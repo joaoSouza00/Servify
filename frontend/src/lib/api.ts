@@ -1,4 +1,3 @@
-/** Erro de um campo, no formato devolvido pela API (GlobalExceptionHandler). */
 export type FieldError = { field: string; message: string }
 
 /** Corpo de erro da API, no padrão Problem Details (RFC 9457). */
@@ -21,17 +20,31 @@ export class ApiError extends Error {
   }
 }
 
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+type RequestOptions = {
+  body?: unknown
+  token?: string | null
+}
+
 /**
- * POST na API. Em desenvolvimento, o Vite encaminha /api para o backend.
+ * Chamada à API. Em desenvolvimento, o Vite encaminha /api para o backend.
  * `credentials: 'include'` faz o navegador enviar e gravar o cookie do refresh token.
- * Respostas sem corpo (204) devolvem `undefined`.
  */
-export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+export async function apiRequest<T>(
+  method: HttpMethod,
+  path: string,
+  { body, token }: RequestOptions = {},
+): Promise<T> {
+  const headers: Record<string, string> = {}
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  if (token) headers.Authorization = `Bearer ${token}`
+
   let response: Response
   try {
     response = await fetch(`/api${path}`, {
-      method: 'POST',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      method,
+      headers,
       credentials: 'include',
       body: body === undefined ? undefined : JSON.stringify(body),
     })
@@ -49,4 +62,26 @@ export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
     throw new ApiError(response.status, data as Problem)
   }
   return data as T
+}
+
+export function apiPost<T>(path: string, body?: unknown) {
+  return apiRequest<T>('POST', path, { body })
+}
+
+export function apiGet<T>(path: string) {
+  return apiRequest<T>('GET', path)
+}
+
+/** Requisição autenticada, fornecida pelo AuthProvider (renova o token se ele expirou). */
+export type AuthorizedRequest = <T>(method: HttpMethod, path: string, body?: unknown) => Promise<T>
+
+/** Mensagem para o topo do formulário quando o erro não é de um campo específico. */
+export function errorMessage(error: unknown, fallback: string) {
+  if (
+    error instanceof ApiError &&
+    (error.status === 0 || (error.status < 500 && error.problem.detail))
+  ) {
+    return error.message
+  }
+  return fallback
 }

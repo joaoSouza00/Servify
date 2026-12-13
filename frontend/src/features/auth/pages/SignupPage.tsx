@@ -42,8 +42,10 @@ export function SignupPage() {
   async function onSubmit(data: SignupData) {
     setFormError(null)
     try {
-      signIn(await registerAccount(data))
-      navigate('/', { replace: true })
+      const response = await registerAccount(data)
+      signIn(response)
+      // Prestador segue para a etapa 2: perfil profissional (US03).
+      navigate(response.user.role === 'PROVIDER' ? '/perfil-profissional' : '/', { replace: true })
     } catch (error) {
       handleApiError(error)
     }
