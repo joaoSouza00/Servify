@@ -18,12 +18,19 @@ final class RefreshTokenCookie {
     }
 
     static ResponseCookie of(String refreshToken, Duration ttl) {
-        return ResponseCookie.from(NAME, refreshToken)
+        return base(refreshToken).maxAge(ttl).build();
+    }
+
+    /** Cookie vazio com validade zero: o navegador apaga o cookie atual. */
+    static ResponseCookie cleared() {
+        return base("").maxAge(Duration.ZERO).build();
+    }
+
+    private static ResponseCookie.ResponseCookieBuilder base(String value) {
+        return ResponseCookie.from(NAME, value)
                 .httpOnly(true)
                 .secure(true)
                 .sameSite("Strict")
-                .path(PATH)
-                .maxAge(ttl)
-                .build();
+                .path(PATH);
     }
 }

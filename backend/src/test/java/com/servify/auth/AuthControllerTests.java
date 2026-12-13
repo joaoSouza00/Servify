@@ -2,16 +2,19 @@ package com.servify.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
 import com.servify.IntegrationTest;
+import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HexFormat;
@@ -156,6 +159,172 @@ class AuthControllerTests {
             mockMvc.perform(get("/api/rota-inexistente").header("Authorization", "Bearer " + tampered))
                     .andExpect(status().isUnauthorized());
         }
+    }
+
+    @Nested
+    class Login {
+
+        @Test
+        void entraComCredenciaisValidas() throws Exception {
+            String email = uniqueEmail();
+            registerUser(email);
+
+            login(email.toUpperCase(), PASSWORD)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.accessToken", not(emptyString())))
+                    .andExpect(jsonPath("$.user.email").value(email))
+                    .andExpect(cookie().httpOnly(RefreshTokenCookie.NAME, true));
+        }
+
+        @Test
+        void senhaErradaRecebeErroGenerico() throws Exception {
+            String email = uniqueEmail();
+            registerUser(email);
+
+            login(email, "senhaErrada9")
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.detail").value("E-mail ou senha inválidos."));
+        }
+
+        @Test
+        void emailInexistenteRecebeOMesmoErro() throws Exception {
+            login(uniqueEmail(), PASSWORD)
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.detail").value("E-mail ou senha inválidos."));
+        }
+
+        @Test
+        void bloqueiaASextaTentativaAposCincoErros() throws Exception {
+            String email = uniqueEmail();
+            registerUser(email);
+
+            for (int i = 0; i < 5; i++) {
+                login(email, "senhaErrada9").andExpect(status().isUnauthorized());
+            }
+
+            // Bloqueada mesmo com a senha certa (RNF04).
+            login(email, PASSWORD)
+                    .andExpect(status().isTooManyRequests())
+                    .andExpect(header().exists("Retry-After"))
+                    .andExpect(jsonPath("$.detail", containsString("Muitas tentativas")));
+        }
+
+        @Test
+        void loginCorretoZeraOContador() throws Exception {
+            String email = uniqueEmail();
+            registerUser(email);
+
+            for (int i = 0; i < 4; i++) {
+                login(email, "senhaErrada9").andExpect(status().isUnauthorized());
+            }
+            login(email, PASSWORD).andExpect(status().isOk());
+            for (int i = 0; i < 4; i++) {
+                login(email, "senhaErrada9").andExpect(status().isUnauthorized());
+            }
+            login(email, PASSWORD).andExpect(status().isOk());
+        }
+    }
+
+    @Nested
+    class Refresh {
+
+        @Test
+        void renovaASessaoETrocaORefreshToken() throws Exception {
+            String oldToken = refreshCookie(registerUser(uniqueEmail()));
+
+            MvcResult result = refresh(oldToken)
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.accessToken", not(emptyString())))
+                    .andExpect(cookie().httpOnly(RefreshTokenCookie.NAME, true))
+                    .andReturn();
+
+            assertThat(refreshCookie(result)).isNotEqualTo(oldToken);
+        }
+
+        @Test
+        void semCookieRecebe401() throws Exception {
+            mockMvc.perform(post("/api/auth/refresh"))
+                    .andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void tokenDesconhecidoRecebe401() throws Exception {
+            refresh("token-que-nao-existe").andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void tokenExpiradoRecebe401() throws Exception {
+            String token = refreshCookie(registerUser(uniqueEmail()));
+            jdbcTemplate.update(
+                    "UPDATE refresh_tokens SET expires_at = now() - interval '1 minute' WHERE token_hash = ?",
+                    sha256(token));
+
+            refresh(token).andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void reusoDeTokenRevogadoEncerraTodasAsSessoes() throws Exception {
+            String email = uniqueEmail();
+            String sessionA = refreshCookie(registerUser(email));
+            String sessionB = refreshCookie(login(email, PASSWORD).andReturn());
+
+            String sessionA2 = refreshCookie(refresh(sessionA).andExpect(status().isOk()).andReturn());
+
+            // Alguém reapresenta o token antigo da sessão A: indício de roubo (ADR-002).
+            refresh(sessionA).andExpect(status().isUnauthorized());
+
+            // Todas as sessões do usuário foram encerradas, inclusive a legítima.
+            refresh(sessionA2).andExpect(status().isUnauthorized());
+            refresh(sessionB).andExpect(status().isUnauthorized());
+        }
+    }
+
+    @Nested
+    class Logout {
+
+        @Test
+        void invalidaORefreshTokenEApagaOCookie() throws Exception {
+            String token = refreshCookie(registerUser(uniqueEmail()));
+
+            mockMvc.perform(post("/api/auth/logout").cookie(new Cookie(RefreshTokenCookie.NAME, token)))
+                    .andExpect(status().isNoContent())
+                    .andExpect(cookie().maxAge(RefreshTokenCookie.NAME, 0));
+
+            refresh(token).andExpect(status().isUnauthorized());
+        }
+
+        @Test
+        void semSessaoTambemResponde204() throws Exception {
+            mockMvc.perform(post("/api/auth/logout"))
+                    .andExpect(status().isNoContent());
+        }
+    }
+
+    private static final String PASSWORD = "senhaForte1";
+
+    private MvcResult registerUser(String email) throws Exception {
+        return register("Usuário Teste", email, PASSWORD, "CLIENT")
+                .andExpect(status().isCreated())
+                .andReturn();
+    }
+
+    private ResultActions login(String email, String password) throws Exception {
+        return mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"email": "%s", "password": "%s"}
+                        """.formatted(email, password)));
+    }
+
+    private ResultActions refresh(String refreshToken) throws Exception {
+        return mockMvc.perform(post("/api/auth/refresh")
+                .cookie(new Cookie(RefreshTokenCookie.NAME, refreshToken)));
+    }
+
+    private static String refreshCookie(MvcResult result) {
+        Cookie cookie = result.getResponse().getCookie(RefreshTokenCookie.NAME);
+        assertThat(cookie).as("cookie do refresh token").isNotNull();
+        return cookie.getValue();
     }
 
     private ResultActions register(String name, String email, String password, String role) throws Exception {

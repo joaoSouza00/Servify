@@ -30,7 +30,7 @@ Banco: **PostgreSQL 16**. Evolução do schema exclusivamente por migrations Fly
 | **`position` em `post_images` com `CHECK (0..4)` + `UNIQUE (post_id, position)`** | O próprio banco impede mais de 5 imagens por publicação (RN08), mesmo que haja bug na aplicação. |
 | **`completed` como coluna** | Evita repetir a regra RN05 em toda query de busca e feed. O serviço atualiza a flag ao salvar o perfil. |
 | **`timestamptz`** em todas as datas | Armazena em UTC e converte no fuso do cliente. Evita bugs de horário de verão e fuso. |
-| **Tentativas de login (RNF04) fora do banco** | Controle em memória (Bucket4j + Caffeine). Contador de tentativas não precisa sobreviver a reinício, e evita escrita no banco a cada login. |
+| **Tentativas de login (RNF04) fora do banco** | Controle em memória (janela deslizante com Caffeine, ver ADR-002). Contador de tentativas não precisa sobreviver a reinício, e evita escrita no banco a cada login. |
 
 ---
 

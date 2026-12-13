@@ -30,10 +30,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(BusinessException.class)
-    ProblemDetail handleBusiness(BusinessException ex) {
+    ResponseEntity<ProblemDetail> handleBusiness(BusinessException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
         problem.setTitle(ex.getTitle());
-        return problem;
+        return ResponseEntity.status(ex.getStatus()).headers(ex.getHeaders()).body(problem);
     }
 
     /** Usuário autenticado, mas sem permissão (ex.: Cliente tentando publicar — RN07). */

@@ -1,5 +1,6 @@
 package com.servify.shared.exception;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -23,5 +24,10 @@ public abstract class BusinessException extends RuntimeException {
 
     public String getTitle() {
         return title;
+    }
+
+    /** Cabeçalhos extras da resposta (ex.: Retry-After). Por padrão, nenhum. */
+    public HttpHeaders getHeaders() {
+        return new HttpHeaders();
     }
 }
