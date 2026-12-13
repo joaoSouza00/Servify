@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { AuthorizedRequest } from '../../lib/api'
 import type { AuthResponse, User } from './types'
 
 export type Session = {
@@ -17,6 +18,8 @@ export type AuthContextValue = {
   session: Session | null
   signIn: (response: AuthResponse) => void
   signOut: () => Promise<void>
+  updateUser: (user: User) => void
+  request: AuthorizedRequest
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

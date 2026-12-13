@@ -59,4 +59,17 @@ public class User {
         this.passwordHash = passwordHash;
         this.role = role;
     }
+
+    public void updateDetails(String name, String email) {
+        this.name = name;
+        this.email = email;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    public boolean isProvider() {
+        return role == Role.PROVIDER;
+    }
 }

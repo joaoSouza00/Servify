@@ -1,8 +1,13 @@
 import { createBrowserRouter } from 'react-router'
 import { AuthLayout } from './components/AuthLayout'
+import { AccountPage } from './features/account/pages/AccountPage'
+import { ChangePasswordPage } from './features/account/pages/ChangePasswordPage'
+import { EditAccountPage } from './features/account/pages/EditAccountPage'
 import { GuestOnly } from './features/auth/components/GuestOnly'
+import { RequireAuth } from './features/auth/components/RequireAuth'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
+import { ProviderProfilePage } from './features/provider/pages/ProviderProfilePage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
@@ -17,6 +22,28 @@ export const router = createBrowserRouter([
           { path: '/entrar', element: <LoginPage /> },
           { path: '/cadastro', element: <SignupPage /> },
         ],
+      },
+    ],
+  },
+  {
+    element: <RequireAuth />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: '/conta', element: <AccountPage /> },
+          { path: '/conta/dados', element: <EditAccountPage /> },
+          { path: '/conta/senha', element: <ChangePasswordPage /> },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireAuth role="PROVIDER" />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [{ path: '/perfil-profissional', element: <ProviderProfilePage /> }],
       },
     ],
   },

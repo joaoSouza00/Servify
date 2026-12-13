@@ -8,6 +8,7 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -86,6 +87,12 @@ public class TokenService {
 
         token.revoke(now);
         return new Refreshed(user, issueFor(user));
+    }
+
+    /** Encerra todas as sessões do usuário (ex.: depois de trocar a senha). */
+    @Transactional
+    public void revokeAll(UUID userId) {
+        refreshTokenRepository.revokeAllActive(userId, clock.instant());
     }
 
     /** RF04: revoga o refresh token da sessão. Token desconhecido é ignorado (logout é idempotente). */
