@@ -36,8 +36,10 @@ export async function apiRequest<T>(
   path: string,
   { body, token }: RequestOptions = {},
 ): Promise<T> {
+  const isForm = body instanceof FormData
   const headers: Record<string, string> = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // Com FormData (upload), o navegador define o Content-Type com o boundary do multipart.
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response
@@ -46,7 +48,7 @@ export async function apiRequest<T>(
       method,
       headers,
       credentials: 'include',
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     })
   } catch {
     throw new ApiError(0, {

@@ -10,6 +10,8 @@ export default defineConfig({
     // Encaminha /api para o backend em dev, evitando problemas de CORS.
     proxy: {
       '/api': 'http://localhost:8080',
+      // Imagens salvas localmente pelo backend quando o Cloudinary não está configurado.
+      '/uploads': 'http://localhost:8080',
     },
   },
 })

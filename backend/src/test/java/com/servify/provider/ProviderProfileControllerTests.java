@@ -1,7 +1,10 @@
 package com.servify.provider;
 
+import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -9,12 +12,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.servify.IntegrationTest;
 import com.servify.TestAccounts;
 import com.servify.TestAccounts.Account;
+import com.servify.TestImages;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 @IntegrationTest
 class ProviderProfileControllerTests {
@@ -99,6 +105,40 @@ class ProviderProfileControllerTests {
     @Test
     void semTokenRecebe401() throws Exception {
         mockMvc.perform(get(URL)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void fotoDePerfilCompletaOPerfil() throws Exception {
+        Account provider = TestAccounts.registerProviderWithProfile(mockMvc);
+
+        uploadAvatar(provider, TestImages.png())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl", startsWith("/uploads/avatars/")))
+                .andExpect(jsonPath("$.completed").value(true)); // RN05
+
+        uploadAvatar(provider, TestImages.jpeg())
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.avatarUrl", endsWith(".jpg")));
+    }
+
+    @Test
+    void fotoDePerfilExigePerfilSalvo() throws Exception {
+        uploadAvatar(TestAccounts.register(mockMvc, "PROVIDER"), TestImages.png())
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void fotoDePerfilRecusaFormatoInvalido() throws Exception {
+        uploadAvatar(TestAccounts.registerProviderWithProfile(mockMvc), "texto".getBytes())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("avatar"));
+    }
+
+    private ResultActions uploadAvatar(Account account, byte[] content) throws Exception {
+        MockMultipartHttpServletRequestBuilder request = multipart(HttpMethod.PUT, URL + "/avatar");
+        request.file(TestImages.file("avatar", "foto", content));
+        request.header("Authorization", account.bearer());
+        return mockMvc.perform(request);
     }
 
     private ResultActions save(Account account, String body) throws Exception {

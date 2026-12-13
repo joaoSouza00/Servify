@@ -7,6 +7,7 @@ import { GuestOnly } from './features/auth/components/GuestOnly'
 import { RequireAuth } from './features/auth/components/RequireAuth'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
+import { NewPostPage } from './features/post/pages/NewPostPage'
 import { ProviderProfilePage } from './features/provider/pages/ProviderProfilePage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -43,7 +44,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <AuthLayout />,
-        children: [{ path: '/perfil-profissional', element: <ProviderProfilePage /> }],
+        children: [
+          { path: '/perfil-profissional', element: <ProviderProfilePage /> },
+          { path: '/publicar', element: <NewPostPage /> },
+        ],
       },
     ],
   },

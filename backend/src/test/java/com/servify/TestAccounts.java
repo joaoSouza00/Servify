@@ -1,6 +1,7 @@
 package com.servify;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
@@ -33,6 +34,20 @@ public final class TestAccounts {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return new Account(email, JsonPath.read(body, "$.accessToken"));
+    }
+
+    /** Prestador com o perfil profissional salvo (categoria Pintor, sem foto). */
+    public static Account registerProviderWithProfile(MockMvc mockMvc) throws Exception {
+        Account provider = register(mockMvc, "PROVIDER");
+        mockMvc.perform(put("/api/me/provider-profile")
+                        .header("Authorization", provider.bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"professionalName": "Carlos %s", "categoryId": 3, "city": "Porto Alegre",
+                                 "whatsapp": "51999998888"}
+                                """.formatted(UUID.randomUUID().toString().substring(0, 8))))
+                .andExpect(status().isOk());
+        return provider;
     }
 
     public static String uniqueEmail() {

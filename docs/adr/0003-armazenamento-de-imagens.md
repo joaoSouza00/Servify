@@ -19,8 +19,9 @@ Publicações têm de 1 a 5 imagens (JPEG, PNG ou WEBP, até 5 MB cada — RN08)
 3. **Validação no backend:** tipo real do arquivo pelos primeiros bytes (*magic bytes*), não só pela extensão; tamanho máximo; quantidade de imagens por publicação.
 4. O banco guarda apenas `url` e `public_id` (tabelas `post_images` e `provider_profiles`).
 5. Tamanhos são gerados por **transformações na URL** do Cloudinary (ex.: `w_400,c_fill` para o feed), sem armazenar várias versões.
-6. O acesso fica atrás de uma interface `ImageStorageService`, com a implementação `CloudinaryImageStorage`. Trocar de provedor exige só uma nova implementação.
+6. O acesso fica atrás de uma interface `ImageStorage`, com a implementação `CloudinaryImageStorage`. Trocar de provedor exige só uma nova implementação.
 7. Credenciais em variáveis de ambiente (`CLOUDINARY_URL`) (RNF05).
+8. Sem `CLOUDINARY_URL` (desenvolvimento sem conta e testes automatizados), a implementação `LocalImageStorage` grava numa pasta local servida em `/uploads/**`. Os testes nunca acessam o Cloudinary.
 
 ## Alternativas consideradas
 
