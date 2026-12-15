@@ -63,16 +63,17 @@ Servify/
 
 ## Roadmap
 
-Sprints de 1 semana. Entrega do MVP: **11/01/2027**.
+Sprints curtas. Entrega do MVP: **01/01/2027**.
 
 | Sprint | Período | Entrega | Status |
 |---|---|---|---|
-| 0 | até 07/12/2026 | Documentação, modelagem e setup do ambiente | 🟡 Em andamento |
-| 1 | 08/12 – 14/12 | Autenticação, autorização e perfis | ⚪ |
-| 2 | 15/12 – 21/12 | Portfólio e upload de imagens | ⚪ |
-| 3 | 22/12 – 28/12 | Avaliações e reputação | ⚪ |
-| 4 | 29/12 – 04/01 | Busca, filtros e contato via WhatsApp | ⚪ |
-| 5 | 05/01 – 11/01 | Exclusão de conta, redefinição de senha, testes e deploy | ⚪ |
+| 0 | até 07/12/2026 | Documentação, modelagem e setup do ambiente | ✅ Concluída |
+| 1 | 08/12 – 14/12 | Autenticação, autorização e perfis (US01–US04) | ✅ Concluída |
+| 2 | até 16/12 | Portfólio: publicação, perfil público e feed (US05–US08) | 🟡 Em andamento |
+| 3 | 17/12 – 19/12 | Avaliações e reputação (US09–US11) | ⚪ |
+| 4 | 20/12 – 23/12 | Busca, filtros e contato via WhatsApp (US12–US13) | ⚪ |
+| 5 | 27/12 – 30/12 | Exclusão de conta, redefinição de senha, Swagger e deploy (US14–US15) | ⚪ |
+| Reserva | 31/12 – 01/01 | Ajustes finais e repositório público | ⚪ |
 
 **Pós-MVP:** app mobile (React Native/Expo), busca por geolocalização (PostGIS), agendamento, favoritos.
 

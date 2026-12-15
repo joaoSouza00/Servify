@@ -14,3 +14,9 @@ export function formatWhatsApp(e164: string | null): string {
   const match = /^\+55(\d{2})(\d{5})(\d{4})$/.exec(e164)
   return match ? `(${match[1]}) ${match[2]}-${match[3]}` : e164
 }
+
+/** RN21: link do WhatsApp com a mensagem pré-formatada, codificada para URL. */
+export function whatsAppLink(e164: string, professionalName: string): string {
+  const message = `Olá, ${professionalName}! Vi seu trabalho no Servify e gostaria de um orçamento.`
+  return `https://wa.me/${e164.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`
+}

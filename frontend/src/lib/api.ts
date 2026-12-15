@@ -8,6 +8,16 @@ export type Problem = {
   errors?: FieldError[]
 }
 
+/** Página de resultados (PageResponse do backend). */
+export type Page<T> = {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+  last: boolean
+}
+
 export class ApiError extends Error {
   readonly status: number
   readonly problem: Problem
