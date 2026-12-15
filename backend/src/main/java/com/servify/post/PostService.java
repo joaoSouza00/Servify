@@ -4,6 +4,7 @@ import com.servify.category.Category;
 import com.servify.category.CategoryRepository;
 import com.servify.post.dto.CreatePostRequest;
 import com.servify.post.dto.PostResponse;
+import com.servify.post.dto.PostSummary;
 import com.servify.provider.ProviderProfile;
 import com.servify.provider.ProviderProfileRepository;
 import com.servify.provider.ProviderProfileRequiredException;
@@ -17,6 +18,8 @@ import java.util.List;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,6 +89,17 @@ public class PostService {
         return postRepository.findByProviderUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(providerId).stream()
                 .map(PostResponse::from)
                 .toList();
+    }
+
+    /** Portfólio público (US08), das publicações mais recentes para as mais antigas. */
+    @Transactional(readOnly = true)
+    public Page<PostSummary> listSummariesByProvider(UUID providerId, Pageable pageable) {
+        return postRepository.findSummariesByProvider(providerId, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public long countByProvider(UUID providerId) {
+        return postRepository.countByProviderUserIdAndDeletedAtIsNull(providerId);
     }
 
     /** RN10 */

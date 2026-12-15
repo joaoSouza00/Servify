@@ -8,12 +8,15 @@ import { RequireAuth } from './features/auth/components/RequireAuth'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
 import { NewPostPage } from './features/post/pages/NewPostPage'
+import { MyPublicProfilePage } from './features/provider/pages/MyPublicProfilePage'
 import { ProviderProfilePage } from './features/provider/pages/ProviderProfilePage'
+import { PublicProfilePage } from './features/provider/pages/PublicProfilePage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
+  { path: '/p/:slug', element: <PublicProfilePage /> },
   {
     element: <GuestOnly />,
     children: [
@@ -47,6 +50,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/perfil-profissional', element: <ProviderProfilePage /> },
           { path: '/publicar', element: <NewPostPage /> },
+          { path: '/meu-perfil', element: <MyPublicProfilePage /> },
         ],
       },
     ],

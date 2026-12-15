@@ -5,6 +5,7 @@ import imagePlusIcon from '../../../assets/icons/image-plus.svg'
 import lockIcon from '../../../assets/icons/lock.svg'
 import logOutIcon from '../../../assets/icons/log-out.svg'
 import userIcon from '../../../assets/icons/user-field.svg'
+import profileIcon from '../../../assets/icons/user.svg'
 import { Alert } from '../../../components/ui/Alert'
 import { Icon } from '../../../components/ui/Icon'
 import { MenuRow } from '../../../components/ui/MenuRow'
@@ -56,6 +57,7 @@ export function AccountPage() {
           {isProvider && (
             <>
               <MenuRow to="/publicar" icon={imagePlusIcon} label="Nova publicação" />
+              <MenuRow to="/meu-perfil" icon={profileIcon} label="Ver meu perfil público" />
               <MenuRow to="/perfil-profissional" icon={briefcaseIcon} label="Perfil profissional" />
             </>
           )}

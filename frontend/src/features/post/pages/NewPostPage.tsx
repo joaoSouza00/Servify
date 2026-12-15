@@ -113,12 +113,15 @@ export function NewPostPage() {
     setFormError(null)
     if (!checkPhotos()) return
     try {
-      await createPost(
+      const post = await createPost(
         request,
         data,
         photos.map((photo) => photo.file),
       )
-      navigate('/conta', { replace: true, state: { message: 'Publicação criada!' } })
+      navigate(`/p/${post.provider.slug}`, {
+        replace: true,
+        state: { message: 'Publicação criada!' },
+      })
     } catch (error) {
       if (error instanceof ApiError) {
         const imageProblem = error.problem.errors?.find((e) => e.field === 'images')
