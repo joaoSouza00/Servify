@@ -1,6 +1,6 @@
 import backIcon from '../../../assets/icons/back.svg'
 import shareIcon from '../../../assets/icons/share.svg'
-import { Icon } from '../../../components/ui/Icon'
+import { OverlayButton } from '../../../components/ui/OverlayButton'
 
 type ProfileCoverProps = {
   /** Capa da publicação mais recente. Sem publicações, usa um fundo da marca. */
@@ -9,9 +9,6 @@ type ProfileCoverProps = {
   onShare?: () => void
   className?: string
 }
-
-const iconButton =
-  'focus-visible:outline-brand-700 flex size-10 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm hover:bg-slate-50 focus-visible:outline-2'
 
 export function ProfileCover({ imageUrl, onBack, onShare, className = '' }: ProfileCoverProps) {
   return (
@@ -22,24 +19,20 @@ export function ProfileCover({ imageUrl, onBack, onShare, className = '' }: Prof
         <img src={imageUrl} alt="" className="absolute inset-0 size-full object-cover" />
       )}
       {onBack && (
-        <button
-          type="button"
+        <OverlayButton
+          icon={backIcon}
+          label="Voltar"
           onClick={onBack}
-          aria-label="Voltar"
-          className={`${iconButton} absolute top-4 left-4`}
-        >
-          <Icon src={backIcon} size={20} />
-        </button>
+          className="absolute top-4 left-4"
+        />
       )}
       {onShare && (
-        <button
-          type="button"
+        <OverlayButton
+          icon={shareIcon}
+          label="Compartilhar perfil"
           onClick={onShare}
-          aria-label="Compartilhar perfil"
-          className={`${iconButton} absolute top-4 right-4`}
-        >
-          <Icon src={shareIcon} size={20} />
-        </button>
+          className="absolute top-4 right-4"
+        />
       )}
     </div>
   )

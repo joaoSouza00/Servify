@@ -1,4 +1,4 @@
-import type { AuthorizedRequest } from '../../lib/api'
+import { apiGet, type AuthorizedRequest } from '../../lib/api'
 import type { PostData } from './schemas'
 import type { Post } from './types'
 
@@ -11,4 +11,9 @@ export function createPost(request: AuthorizedRequest, data: PostData, images: F
   if (data.priceMax !== null) form.append('priceMax', String(data.priceMax))
   images.forEach((image) => form.append('images', image))
   return request<Post>('POST', '/posts', form)
+}
+
+/** US07 — GET /api/posts/{id} (público) */
+export function getPost(id: string) {
+  return apiGet<Post>(`/posts/${encodeURIComponent(id)}`)
 }

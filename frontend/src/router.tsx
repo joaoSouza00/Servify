@@ -8,6 +8,7 @@ import { RequireAuth } from './features/auth/components/RequireAuth'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
 import { NewPostPage } from './features/post/pages/NewPostPage'
+import { PostDetailPage } from './features/post/pages/PostDetailPage'
 import { MyPublicProfilePage } from './features/provider/pages/MyPublicProfilePage'
 import { ProviderProfilePage } from './features/provider/pages/ProviderProfilePage'
 import { PublicProfilePage } from './features/provider/pages/PublicProfilePage'
@@ -17,6 +18,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
   { path: '/p/:slug', element: <PublicProfilePage /> },
+  { path: '/publicacao/:id', element: <PostDetailPage /> },
   {
     element: <GuestOnly />,
     children: [

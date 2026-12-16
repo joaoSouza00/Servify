@@ -34,7 +34,7 @@ public class SecurityConfig {
                                 "/api/auth/register", "/api/auth/login",
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET,
-                                "/api/categories", "/api/posts/*", "/api/providers/**", "/uploads/**").permitAll()
+                                "/api/categories", "/api/feed", "/api/posts/*", "/api/providers/**", "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/posts").hasRole("PROVIDER")
                         .requestMatchers("/api/me/provider-profile/**", "/api/me/posts").hasRole("PROVIDER")
                         .anyRequest().authenticated())

@@ -6,6 +6,7 @@ import lockIcon from '../../../assets/icons/lock.svg'
 import logOutIcon from '../../../assets/icons/log-out.svg'
 import userIcon from '../../../assets/icons/user-field.svg'
 import profileIcon from '../../../assets/icons/user.svg'
+import { BottomNav } from '../../../components/BottomNav'
 import { Alert } from '../../../components/ui/Alert'
 import { Icon } from '../../../components/ui/Icon'
 import { MenuRow } from '../../../components/ui/MenuRow'
@@ -32,7 +33,7 @@ export function AccountPage() {
     <>
       <TopBar title="Minha conta" backTo="/" />
 
-      <div className="flex flex-1 flex-col gap-4 bg-slate-50 px-4 pt-4 pb-6 sm:rounded-b-3xl">
+      <div className="flex flex-1 flex-col gap-4 bg-slate-50 px-4 pt-4 pb-24 sm:rounded-b-3xl lg:pb-6">
         {message && <Alert tone="success">{message}</Alert>}
 
         <section className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -77,6 +78,7 @@ export function AccountPage() {
           </button>
         </div>
       </div>
+      <BottomNav />
     </>
   )
 }

@@ -3,22 +3,20 @@ package com.servify.publicprofile;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
 import com.servify.IntegrationTest;
 import com.servify.TestAccounts;
 import com.servify.TestAccounts.Account;
 import com.servify.TestImages;
+import com.servify.TestPosts;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 @IntegrationTest
 class PublicProfileControllerTests {
@@ -136,22 +134,10 @@ class PublicProfileControllerTests {
     }
 
     private String slugOf(Account account) throws Exception {
-        String body = mockMvc.perform(get("/api/me/provider-profile").header("Authorization", account.bearer()))
-                .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.slug");
+        return TestAccounts.slugOf(mockMvc, account);
     }
 
     private String createPost(Account account, MockMultipartFile... images) throws Exception {
-        MockMultipartHttpServletRequestBuilder request = multipart("/api/posts");
-        for (MockMultipartFile image : images) {
-            request.file(image);
-        }
-        request.param("description", "Pintura de fachada com textura.");
-        request.param("categoryId", "3");
-        request.header("Authorization", account.bearer());
-        String body = mockMvc.perform(request)
-                .andExpect(status().isCreated())
-                .andReturn().getResponse().getContentAsString();
-        return JsonPath.read(body, "$.id");
+        return TestPosts.create(mockMvc, account, images);
     }
 }

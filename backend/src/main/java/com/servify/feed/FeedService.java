@@ -1,0 +1,27 @@
+package com.servify.feed;
+
+import com.servify.feed.dto.FeedItem;
+import com.servify.shared.web.PageRequests;
+import com.servify.shared.web.PageResponse;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class FeedService {
+
+    /** RNF08 */
+    static final int MAX_PAGE_SIZE = 50;
+
+    private final FeedRepository feedRepository;
+
+    public FeedService(FeedRepository feedRepository) {
+        this.feedRepository = feedRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<FeedItem> list(Short categoryId, int page, int size) {
+        return PageResponse.from(feedRepository
+                .findFeed(categoryId, PageRequests.of(page, size, MAX_PAGE_SIZE))
+                .map(FeedRow::toItem));
+    }
+}

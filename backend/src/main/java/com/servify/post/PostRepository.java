@@ -12,8 +12,14 @@ import org.springframework.data.jpa.repository.Query;
 
 interface PostRepository extends JpaRepository<Post, UUID> {
 
+    /** Detalhe público (RF14): some quando a publicação ou a conta do prestador foi excluída. */
     @EntityGraph(attributePaths = {"images", "category", "provider"})
-    Optional<Post> findByIdAndDeletedAtIsNull(UUID id);
+    @Query("""
+            select p from Post p
+            where p.id = :id and p.deletedAt is null
+              and exists (select u.id from User u where u.id = p.provider.userId and u.deletedAt is null)
+            """)
+    Optional<Post> findVisibleById(UUID id);
 
     @EntityGraph(attributePaths = {"images", "category", "provider"})
     List<Post> findByProviderUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(UUID providerId);
