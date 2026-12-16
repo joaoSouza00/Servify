@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import backIcon from '../../../assets/icons/back.svg'
 import shareIcon from '../../../assets/icons/share.svg'
 import tagIcon from '../../../assets/icons/tag.svg'
@@ -7,6 +7,7 @@ import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { PublicHeader } from '../../../components/PublicHeader'
 import { StatusMessage } from '../../../components/StatusMessage'
 import { Avatar } from '../../../components/ui/Avatar'
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { Icon } from '../../../components/ui/Icon'
 import { OverlayButton } from '../../../components/ui/OverlayButton'
 import { Toast } from '../../../components/ui/Toast'
@@ -15,10 +16,13 @@ import { formatDate, formatPriceRange } from '../../../lib/format'
 import { useGoBack } from '../../../lib/useGoBack'
 import { useShare } from '../../../lib/useShare'
 import { whatsAppLink } from '../../../lib/whatsapp'
+import { useAuth } from '../../auth/AuthContext'
 import { RatingSummary } from '../../provider/components/RatingSummary'
 import { getPost } from '../api'
 import { ImageCarousel } from '../components/ImageCarousel'
+import { PostActionsMenu } from '../components/PostActionsMenu'
 import type { Post } from '../types'
+import { useDeletePost } from '../useDeletePost'
 
 type LoadState =
   | { status: 'loading' }
@@ -76,8 +80,14 @@ function PostDetail({ id, onRetry }: { id: string; onRetry: () => void }) {
 
 function PostContent({ post }: { post: Post }) {
   const goBack = useGoBack()
-  const { notice, share } = useShare()
+  const location = useLocation()
+  const { session } = useAuth()
+  const { notice, share } = useShare(
+    (location.state as { message?: string } | null)?.message ?? null,
+  )
+  const deletion = useDeletePost(post)
   const { provider } = post
+  const isOwner = session?.user.id === provider.id
   const profileUrl = `/p/${provider.slug}`
 
   useEffect(() => {
@@ -114,14 +124,18 @@ function PostContent({ post }: { post: Post }) {
             onClick={goBack}
             className="absolute top-4 left-4 lg:hidden"
           />
-          <OverlayButton
-            icon={shareIcon}
-            label="Compartilhar publicação"
-            onClick={() =>
-              share(`/publicacao/${post.id}`, `${provider.professionalName} no Servify`)
-            }
-            className="absolute top-4 right-4"
-          />
+          <div className="absolute top-4 right-4 flex gap-2">
+            <OverlayButton
+              icon={shareIcon}
+              label="Compartilhar publicação"
+              onClick={() =>
+                share(`/publicacao/${post.id}`, `${provider.professionalName} no Servify`)
+              }
+            />
+            {isOwner && (
+              <PostActionsMenu postId={post.id} onDelete={deletion.ask} className="relative" />
+            )}
+          </div>
         </ImageCarousel>
 
         <div className="px-5 pt-4 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-6">
@@ -176,6 +190,7 @@ function PostContent({ post }: { post: Post }) {
       )}
 
       <Toast message={notice} />
+      <ConfirmDialog {...deletion.dialog} />
     </>
   )
 }

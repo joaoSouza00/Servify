@@ -76,6 +76,25 @@ public class Post {
         this.priceMax = priceMax;
     }
 
+    boolean isOwnedBy(UUID userId) {
+        return provider.getUserId().equals(userId);
+    }
+
+    void update(Category category, String description, BigDecimal priceMin, BigDecimal priceMax) {
+        this.category = category;
+        this.description = description;
+        this.priceMin = priceMin;
+        this.priceMax = priceMax;
+    }
+
+    void markDeleted(Instant when) {
+        this.deletedAt = when;
+    }
+
+    void clearImages() {
+        images.clear();
+    }
+
     /** A ordem da lista é a ordem definida pelo prestador; a primeira imagem é a capa (RN08). */
     void addImages(List<StoredImage> stored) {
         for (int i = 0; i < stored.size(); i++) {

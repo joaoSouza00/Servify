@@ -4,10 +4,11 @@ import xIcon from '../../../assets/icons/x.svg'
 import { Icon } from '../../../components/ui/Icon'
 import { ACCEPTED_IMAGE_TYPES } from '../../../lib/images'
 
+/** Foto nova (com `file`) ou já salva na publicação (sem `file`; o id é o da imagem no backend). */
 export type Photo = {
   id: string
-  file: File
   preview: string
+  file?: File
 }
 
 type PhotoPickerProps = {

@@ -10,10 +10,12 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,6 +37,23 @@ public class PostController {
             @RequestParam(name = "images", required = false) List<MultipartFile> images) {
         PostResponse post = postService.create(UUID.fromString(jwt.getSubject()), request, images);
         return ResponseEntity.created(URI.create("/api/posts/" + post.id())).body(post);
+    }
+
+    /** US06 — {@code imageOrder} diz a ordem final: ids das fotos mantidas e "new" para cada arquivo novo. */
+    @PutMapping(path = "/api/posts/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public PostResponse update(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id,
+            @Valid @ModelAttribute CreatePostRequest request,
+            @RequestParam(name = "imageOrder", required = false) List<String> imageOrder,
+            @RequestParam(name = "images", required = false) List<MultipartFile> images) {
+        return postService.update(UUID.fromString(jwt.getSubject()), id, request, imageOrder, images);
+    }
+
+    @DeleteMapping("/api/posts/{id}")
+    public ResponseEntity<Void> delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        postService.delete(UUID.fromString(jwt.getSubject()), id);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/api/posts/{id}")

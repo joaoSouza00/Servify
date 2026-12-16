@@ -36,6 +36,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/api/categories", "/api/feed", "/api/posts/*", "/api/providers/**", "/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/posts").hasRole("PROVIDER")
+                        .requestMatchers(HttpMethod.PUT, "/api/posts/*").hasRole("PROVIDER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/posts/*").hasRole("PROVIDER")
                         .requestMatchers("/api/me/provider-profile/**", "/api/me/posts").hasRole("PROVIDER")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2

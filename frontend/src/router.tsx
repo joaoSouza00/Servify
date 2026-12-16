@@ -7,6 +7,7 @@ import { GuestOnly } from './features/auth/components/GuestOnly'
 import { RequireAuth } from './features/auth/components/RequireAuth'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
+import { EditPostPage } from './features/post/pages/EditPostPage'
 import { NewPostPage } from './features/post/pages/NewPostPage'
 import { PostDetailPage } from './features/post/pages/PostDetailPage'
 import { MyPublicProfilePage } from './features/provider/pages/MyPublicProfilePage'
@@ -53,6 +54,7 @@ export const router = createBrowserRouter([
           { path: '/perfil-profissional', element: <ProviderProfilePage /> },
           { path: '/publicar', element: <NewPostPage /> },
           { path: '/meu-perfil', element: <MyPublicProfilePage /> },
+          { path: '/publicacao/:id/editar', element: <EditPostPage /> },
         ],
       },
     ],

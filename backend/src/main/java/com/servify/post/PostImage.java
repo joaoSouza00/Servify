@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import com.servify.storage.StoredImage;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -42,5 +43,9 @@ public class PostImage {
         this.position = position;
         this.url = url;
         this.publicId = publicId;
+    }
+
+    StoredImage toStoredImage() {
+        return new StoredImage(url, publicId);
     }
 }
