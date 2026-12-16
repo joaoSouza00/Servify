@@ -25,3 +25,10 @@ const longDate = new Intl.DateTimeFormat('pt-BR', {
 export function formatDate(iso: string): string {
   return longDate.format(new Date(iso))
 }
+
+const plainNumber = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+
+/** Valor para o campo de preço do formulário: 1200.5 → "1.200,5". */
+export function formatPriceInput(value: number | null): string {
+  return value === null ? '' : plainNumber.format(value)
+}

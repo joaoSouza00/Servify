@@ -13,9 +13,14 @@ import com.servify.storage.ImageStorage;
 import com.servify.storage.ImageValidator;
 import com.servify.storage.ImageValidator.ValidImage;
 import com.servify.storage.StoredImage;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -37,18 +42,21 @@ public class PostService {
     private final CategoryRepository categoryRepository;
     private final ImageStorage imageStorage;
     private final TransactionTemplate transaction;
+    private final Clock clock;
 
     public PostService(
             PostRepository postRepository,
             ProviderProfileRepository profileRepository,
             CategoryRepository categoryRepository,
             ImageStorage imageStorage,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            Clock clock) {
         this.postRepository = postRepository;
         this.profileRepository = profileRepository;
         this.categoryRepository = categoryRepository;
         this.imageStorage = imageStorage;
         this.transaction = new TransactionTemplate(transactionManager);
+        this.clock = clock;
     }
 
     /**
@@ -59,8 +67,7 @@ public class PostService {
         ProviderProfile profile = profileRepository.findById(userId)
                 .orElseThrow(() -> new ProviderProfileRequiredException(
                         "Salve o perfil profissional antes de publicar."));
-        Category category = categoryRepository.findById(request.categoryId())
-                .orElseThrow(() -> new InvalidFieldException("categoryId", "Categoria inválida."));
+        Category category = findCategory(request.categoryId());
         validatePriceRange(request);
         List<ValidImage> images = validateImages(files);
 
@@ -75,6 +82,60 @@ public class PostService {
             stored.forEach(image -> deleteQuietly(image.publicId()));
             throw e;
         }
+    }
+
+    /**
+     * US06. Mesmo cuidado da criação: as fotos novas sobem antes da transação e são
+     * apagadas se a gravação falhar. As fotos removidas só saem do armazenamento depois do commit.
+     */
+    public PostResponse update(UUID userId, UUID postId, CreatePostRequest request,
+            List<String> imageOrder, List<MultipartFile> files) {
+        Post current = findOwnedPost(userId, postId);
+        Category category = findCategory(request.categoryId());
+        validatePriceRange(request);
+        List<MultipartFile> newFiles = present(files);
+        ImageOrder order = ImageOrder.parse(imageOrder, imageIds(current), newFiles.size());
+        List<ValidImage> images = newFiles.stream().map(file -> ImageValidator.validate(file, "images")).toList();
+
+        List<StoredImage> uploaded = upload(images);
+        PostUpdate result;
+        try {
+            result = transaction.execute(status -> {
+                Post post = findOwnedPost(userId, postId);
+                Map<UUID, PostImage> existing = post.getImages().stream()
+                        .collect(Collectors.toMap(PostImage::getId, Function.identity()));
+                List<StoredImage> ordered = order.slots().stream()
+                        .map(slot -> slot.isNew() ? uploaded.get(slot.newIndex()) : kept(existing, slot.existingId()))
+                        .toList();
+                Set<UUID> keptIds = order.slots().stream()
+                        .filter(slot -> !slot.isNew())
+                        .map(ImageOrder.Slot::existingId)
+                        .collect(Collectors.toSet());
+                List<String> removed = existing.values().stream()
+                        .filter(image -> !keptIds.contains(image.getId()))
+                        .map(PostImage::getPublicId)
+                        .toList();
+
+                post.update(category, request.description(), request.priceMin(), request.priceMax());
+                // Apaga as linhas antigas antes de inserir as novas por causa do UNIQUE (post_id, position).
+                post.clearImages();
+                postRepository.flush();
+                post.addImages(ordered);
+                return new PostUpdate(PostResponse.from(postRepository.saveAndFlush(post)), removed);
+            });
+        } catch (RuntimeException e) {
+            uploaded.forEach(image -> deleteQuietly(image.publicId()));
+            throw e;
+        }
+
+        result.removedPublicIds().forEach(this::deleteQuietly);
+        return result.response();
+    }
+
+    /** RN12: a publicação só some das listagens; linha e imagens ficam guardadas. */
+    @Transactional
+    public void delete(UUID userId, UUID postId) {
+        findOwnedPost(userId, postId).markDeleted(clock.instant());
     }
 
     @Transactional(readOnly = true)
@@ -102,6 +163,35 @@ public class PostService {
         return postRepository.countByProviderUserIdAndDeletedAtIsNull(providerId);
     }
 
+    private Post findOwnedPost(UUID userId, UUID postId) {
+        Post post = postRepository.findVisibleById(postId).orElseThrow(PostNotFoundException::new);
+        if (!post.isOwnedBy(userId)) {
+            throw new NotPostOwnerException();
+        }
+        return post;
+    }
+
+    private Category findCategory(Short categoryId) {
+        return categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new InvalidFieldException("categoryId", "Categoria inválida."));
+    }
+
+    private static Set<UUID> imageIds(Post post) {
+        return post.getImages().stream().map(PostImage::getId).collect(Collectors.toSet());
+    }
+
+    private static StoredImage kept(Map<UUID, PostImage> existing, UUID id) {
+        PostImage image = existing.get(id);
+        if (image == null) {
+            // A foto foi removida por outra edição entre a validação e a gravação.
+            throw new InvalidFieldException("images", "Imagem inválida. Recarregue a página e tente de novo.");
+        }
+        return image.toStoredImage();
+    }
+
+    private record PostUpdate(PostResponse response, List<String> removedPublicIds) {
+    }
+
     /** RN10 */
     private static void validatePriceRange(CreatePostRequest request) {
         if (request.priceMin() != null && request.priceMax() != null
@@ -111,8 +201,12 @@ public class PostService {
     }
 
     /** RN08 */
+    private static List<MultipartFile> present(List<MultipartFile> files) {
+        return files == null ? List.of() : files.stream().filter(file -> !file.isEmpty()).toList();
+    }
+
     private static List<ValidImage> validateImages(List<MultipartFile> files) {
-        List<MultipartFile> present = files == null ? List.of() : files.stream().filter(f -> !f.isEmpty()).toList();
+        List<MultipartFile> present = present(files);
         if (present.isEmpty()) {
             throw new InvalidFieldException("images", "Envie pelo menos uma imagem.");
         }

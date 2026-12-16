@@ -5,8 +5,9 @@ export type Post = {
   categoryName: string
   priceMin: number | null
   priceMax: number | null
-  images: { position: number; url: string }[]
+  images: { id: string; position: number; url: string }[]
   provider: {
+    id: string
     slug: string
     professionalName: string
     avatarUrl: string | null

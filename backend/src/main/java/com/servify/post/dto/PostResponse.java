@@ -18,10 +18,11 @@ public record PostResponse(
         Provider provider,
         Instant createdAt) {
 
-    public record Image(int position, String url) {
+    public record Image(UUID id, int position, String url) {
     }
 
     public record Provider(
+            UUID id,
             String slug,
             String professionalName,
             String avatarUrl,
@@ -31,6 +32,7 @@ public record PostResponse(
 
         static Provider from(ProviderProfile profile) {
             return new Provider(
+                    profile.getUserId(),
                     profile.getSlug(),
                     profile.getProfessionalName(),
                     profile.getAvatarUrl(),
@@ -48,7 +50,7 @@ public record PostResponse(
                 post.getCategory().getName(),
                 post.getPriceMin(),
                 post.getPriceMax(),
-                post.getImages().stream().map(i -> new Image(i.getPosition(), i.getUrl())).toList(),
+                post.getImages().stream().map(i -> new Image(i.getId(), i.getPosition(), i.getUrl())).toList(),
                 Provider.from(post.getProvider()),
                 post.getCreatedAt());
     }

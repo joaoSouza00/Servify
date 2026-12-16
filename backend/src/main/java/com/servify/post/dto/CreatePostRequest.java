@@ -7,7 +7,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
-/** Campos de texto da publicação. As imagens chegam como partes separadas do multipart. */
+/** Campos de texto da publicação, na criação e na edição. As imagens vêm em partes separadas do multipart. */
 public record CreatePostRequest(
 
         @NotBlank(message = "Informe a descrição.")
