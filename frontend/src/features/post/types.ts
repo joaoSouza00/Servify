@@ -6,6 +6,13 @@ export type Post = {
   priceMin: number | null
   priceMax: number | null
   images: { position: number; url: string }[]
-  provider: { slug: string; professionalName: string; avatarUrl: string | null }
+  provider: {
+    slug: string
+    professionalName: string
+    avatarUrl: string | null
+    whatsapp: string | null
+    ratingAvg: number
+    ratingCount: number
+  }
   createdAt: string
 }

@@ -1,78 +1,183 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import cameraIcon from '../assets/icons/camera.svg'
+import { BottomNav } from '../components/BottomNav'
+import { PublicHeader } from '../components/PublicHeader'
+import { Logo } from '../components/ui/Logo'
 import { useAuth } from '../features/auth/AuthContext'
+import { getFeed } from '../features/feed/api'
+import { CategoryChips } from '../features/feed/components/CategoryChips'
+import { FeedCard, FeedCardSkeleton } from '../features/feed/components/FeedCard'
+import type { FeedItem } from '../features/feed/types'
+import { getCategories } from '../features/provider/api'
+import { EmptyState } from '../features/provider/components/EmptyState'
+import type { Category } from '../features/provider/types'
+import { errorMessage } from '../lib/api'
 
-/** Página inicial provisória. O feed (tela 01) entra na Sprint 2. */
+/** Tela 01 · Feed (US07). */
 export function HomePage() {
-  const { status, session, signOut } = useAuth()
-  const [signingOut, setSigningOut] = useState(false)
+  const { status } = useAuth()
+  const [categories, setCategories] = useState<Category[]>([])
+  const [categoryId, setCategoryId] = useState<number | null>(null)
 
-  async function handleSignOut() {
-    setSigningOut(true)
-    await signOut()
-    setSigningOut(false)
+  useEffect(() => {
+    let active = true
+    getCategories()
+      .then((loaded) => active && setCategories(loaded))
+      .catch(() => {
+        // Sem categorias, o feed continua funcionando sem o filtro.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
+    <div className="flex min-h-svh flex-col bg-slate-50">
+      <PublicHeader />
+      <header className="sticky top-0 z-10 bg-white lg:hidden">
+        <div className="flex h-[58px] items-center justify-between px-4">
+          <Logo />
+          {status === 'anonymous' && (
+            <Link to="/entrar" className="text-brand-700 text-sm font-semibold">
+              Entrar
+            </Link>
+          )}
+        </div>
+        {categories.length > 0 && (
+          <div className="pb-3">
+            <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
+          </div>
+        )}
+      </header>
+
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-4 pb-28 lg:px-6 lg:pt-8 lg:pb-12">
+        <h1 className="text-lg font-semibold text-slate-900 lg:text-2xl">Trabalhos recentes</h1>
+        {categories.length > 0 && (
+          <div className="mt-4 hidden lg:block">
+            <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
+          </div>
+        )}
+        <FeedList key={categoryId ?? 'todas'} categoryId={categoryId} />
+      </main>
+
+      <BottomNav />
+    </div>
+  )
+}
+
+type FeedState = {
+  items: FeedItem[]
+  nextPage: number | null
+  status: 'loading' | 'idle' | 'error'
+  error: string | null
+}
+
+function FeedList({ categoryId }: { categoryId: number | null }) {
+  const [state, setState] = useState<FeedState>({
+    items: [],
+    nextPage: 0,
+    status: 'loading',
+    error: null,
+  })
+  const sentinel = useRef<HTMLDivElement>(null)
+  const loading = useRef(false)
+
+  async function load(page: number) {
+    if (loading.current) return
+    loading.current = true
+    setState((s) => ({ ...s, status: 'loading', error: null }))
+    try {
+      const result = await getFeed(page, categoryId)
+      setState((s) => ({
+        items: page === 0 ? result.content : [...s.items, ...result.content],
+        nextPage: result.last ? null : result.page + 1,
+        status: 'idle',
+        error: null,
+      }))
+    } catch (error) {
+      setState((s) => ({
+        ...s,
+        status: 'error',
+        error: errorMessage(error, 'Não foi possível carregar o feed.'),
+      }))
+    } finally {
+      loading.current = false
+    }
+  }
+
+  const loadRef = useRef(load)
+  loadRef.current = load
+
+  useEffect(() => {
+    void loadRef.current(0)
+  }, [])
+
+  useEffect(() => {
+    const node = sentinel.current
+    if (!node || state.status !== 'idle' || state.nextPage === null) return
+    const nextPage = state.nextPage
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) void loadRef.current(nextPage)
+      },
+      { rootMargin: '600px' },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [state.status, state.nextPage])
+
+  const firstLoad = state.items.length === 0
+
+  if (firstLoad && state.status === 'idle') {
+    return (
+      <EmptyState
+        icon={cameraIcon}
+        title="Nenhum trabalho por aqui ainda"
+        description={
+          categoryId === null
+            ? 'Quando os profissionais publicarem fotos dos serviços, elas aparecem aqui.'
+            : 'Ainda não há publicações nesta categoria.'
+        }
+      />
+    )
   }
 
   return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-4 p-6 text-center">
-      <h1 className="text-brand-700 text-4xl font-bold">Servify</h1>
+    <>
+      <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6">
+        {state.items.map((item) => (
+          <li key={item.id}>
+            <FeedCard item={item} />
+          </li>
+        ))}
+        {state.status === 'loading' &&
+          Array.from({ length: firstLoad ? 3 : 1 }, (_, i) => (
+            <li key={`skeleton-${i}`}>
+              <FeedCardSkeleton />
+            </li>
+          ))}
+      </ul>
 
-      {status === 'loading' && <p className="text-slate-500">Carregando…</p>}
-
-      {status === 'authenticated' && session && (
-        <>
-          <p className="text-slate-600">
-            Olá, <strong className="text-slate-900">{session.user.name}</strong>! Você entrou como{' '}
-            {session.user.role === 'PROVIDER' ? 'prestador' : 'cliente'}.
+      {state.status === 'error' && (
+        <div className="mt-6 flex flex-col items-center gap-3 text-center">
+          <p role="alert" className="text-sm text-red-600">
+            {state.error}
           </p>
-          <div className="flex gap-3">
-            {session.user.role === 'PROVIDER' && (
-              <Link
-                to="/publicar"
-                className="bg-brand-700 hover:bg-brand-800 rounded-xl px-5 py-2.5 font-medium text-white"
-              >
-                Nova publicação
-              </Link>
-            )}
-            <Link
-              to="/conta"
-              className="border-brand-700 text-brand-700 hover:bg-brand-50 rounded-xl border px-5 py-2.5 font-medium"
-            >
-              Minha conta
-            </Link>
-          </div>
           <button
             type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="text-brand-700 text-sm font-medium hover:underline disabled:opacity-60"
+            onClick={() => void load(state.nextPage ?? 0)}
+            className="bg-brand-700 hover:bg-brand-800 rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
           >
-            {signingOut ? 'Saindo…' : 'Sair'}
+            Tentar novamente
           </button>
-        </>
+        </div>
       )}
 
-      {status === 'anonymous' && (
-        <>
-          <p className="max-w-md text-slate-600">
-            Portfólio e reputação para prestadores de serviço.
-          </p>
-          <div className="flex gap-3">
-            <Link
-              to="/entrar"
-              className="border-brand-700 text-brand-700 hover:bg-brand-50 rounded-xl border px-5 py-2.5 font-medium"
-            >
-              Entrar
-            </Link>
-            <Link
-              to="/cadastro"
-              className="bg-brand-700 hover:bg-brand-800 rounded-xl px-5 py-2.5 font-medium text-white"
-            >
-              Criar conta
-            </Link>
-          </div>
-        </>
+      <div ref={sentinel} aria-hidden="true" />
+      {state.nextPage === null && !firstLoad && (
+        <p className="mt-8 text-center text-sm text-slate-500">Você chegou ao fim do feed.</p>
       )}
-    </main>
+    </>
   )
 }

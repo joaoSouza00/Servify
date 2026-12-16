@@ -1,11 +1,14 @@
 package com.servify;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -48,6 +51,23 @@ public final class TestAccounts {
                                 """.formatted(UUID.randomUUID().toString().substring(0, 8))))
                 .andExpect(status().isOk());
         return provider;
+    }
+
+    /** Prestador com o perfil completo (RN05): perfil salvo e foto de perfil. */
+    public static Account registerCompleteProvider(MockMvc mockMvc) throws Exception {
+        Account provider = registerProviderWithProfile(mockMvc);
+        mockMvc.perform(multipart(HttpMethod.PUT, "/api/me/provider-profile/avatar")
+                        .file(TestImages.file("avatar", "foto.png", TestImages.png()))
+                        .header("Authorization", provider.bearer()))
+                .andExpect(status().isOk());
+        return provider;
+    }
+
+    public static String slugOf(MockMvc mockMvc, Account account) throws Exception {
+        String body = mockMvc.perform(get("/api/me/provider-profile").header("Authorization", account.bearer()))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.slug");
     }
 
     public static String uniqueEmail() {

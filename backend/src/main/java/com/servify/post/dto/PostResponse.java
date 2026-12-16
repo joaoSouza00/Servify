@@ -1,6 +1,7 @@
 package com.servify.post.dto;
 
 import com.servify.post.Post;
+import com.servify.provider.ProviderProfile;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
@@ -20,7 +21,23 @@ public record PostResponse(
     public record Image(int position, String url) {
     }
 
-    public record Provider(String slug, String professionalName, String avatarUrl) {
+    public record Provider(
+            String slug,
+            String professionalName,
+            String avatarUrl,
+            String whatsapp,
+            BigDecimal ratingAvg,
+            int ratingCount) {
+
+        static Provider from(ProviderProfile profile) {
+            return new Provider(
+                    profile.getSlug(),
+                    profile.getProfessionalName(),
+                    profile.getAvatarUrl(),
+                    profile.getWhatsapp(),
+                    profile.getRatingAvg(),
+                    profile.getRatingCount());
+        }
     }
 
     public static PostResponse from(Post post) {
@@ -32,10 +49,7 @@ public record PostResponse(
                 post.getPriceMin(),
                 post.getPriceMax(),
                 post.getImages().stream().map(i -> new Image(i.getPosition(), i.getUrl())).toList(),
-                new Provider(
-                        post.getProvider().getSlug(),
-                        post.getProvider().getProfessionalName(),
-                        post.getProvider().getAvatarUrl()),
+                Provider.from(post.getProvider()),
                 post.getCreatedAt());
     }
 }

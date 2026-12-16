@@ -6,8 +6,8 @@ import com.servify.provider.ProviderNotFoundException;
 import com.servify.provider.ProviderProfile;
 import com.servify.provider.ProviderProfileRepository;
 import com.servify.publicprofile.dto.PublicProfileResponse;
+import com.servify.shared.web.PageRequests;
 import com.servify.shared.web.PageResponse;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,8 +37,8 @@ public class PublicProfileService {
     @Transactional(readOnly = true)
     public PageResponse<PostSummary> listPosts(String slug, int page, int size) {
         ProviderProfile profile = find(slug);
-        PageRequest pageable = PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, MAX_PAGE_SIZE));
-        return PageResponse.from(postService.listSummariesByProvider(profile.getUserId(), pageable));
+        return PageResponse.from(postService.listSummariesByProvider(
+                profile.getUserId(), PageRequests.of(page, size, MAX_PAGE_SIZE)));
     }
 
     private ProviderProfile find(String slug) {

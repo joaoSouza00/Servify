@@ -79,7 +79,7 @@ public class PostService {
 
     @Transactional(readOnly = true)
     public PostResponse get(UUID postId) {
-        return postRepository.findByIdAndDeletedAtIsNull(postId)
+        return postRepository.findVisibleById(postId)
                 .map(PostResponse::from)
                 .orElseThrow(PostNotFoundException::new);
     }

@@ -55,7 +55,9 @@ class PostControllerTests {
 
         mockMvc.perform(get("/api/posts/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.images", hasSize(2)));
+                .andExpect(jsonPath("$.images", hasSize(2)))
+                .andExpect(jsonPath("$.provider.whatsapp").value("+5551999998888"))
+                .andExpect(jsonPath("$.provider.ratingCount").value(0));
         mockMvc.perform(get("/api/me/posts").header("Authorization", provider.bearer()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(1)))

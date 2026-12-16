@@ -1,14 +1,19 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import cameraIcon from '../../../assets/icons/camera.svg'
 import mapPinIcon from '../../../assets/icons/map-pin.svg'
 import shareIcon from '../../../assets/icons/share.svg'
 import starIcon from '../../../assets/icons/star.svg'
-import userIcon from '../../../assets/icons/user.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
+import { BottomNav } from '../../../components/BottomNav'
 import { PublicHeader } from '../../../components/PublicHeader'
+import { StatusMessage } from '../../../components/StatusMessage'
+import { Avatar } from '../../../components/ui/Avatar'
 import { Icon } from '../../../components/ui/Icon'
+import { Toast } from '../../../components/ui/Toast'
 import { ApiError, errorMessage } from '../../../lib/api'
+import { useGoBack } from '../../../lib/useGoBack'
+import { useShare } from '../../../lib/useShare'
 import { whatsAppLink } from '../../../lib/whatsapp'
 import { useAuth } from '../../auth/AuthContext'
 import { getProviderPosts, getPublicProfile } from '../api'
@@ -80,13 +85,13 @@ function PublicProfileView({ slug, onRetry }: { slug: string; onRetry: () => voi
       <PublicHeader />
       {state.status === 'loading' && <ProfileSkeleton />}
       {state.status === 'not-found' && (
-        <Message
+        <StatusMessage
           title="Perfil não encontrado"
           description="O link pode estar incorreto ou o perfil não existe mais."
         />
       )}
       {state.status === 'error' && (
-        <Message title="Algo deu errado" description={state.message} onRetry={onRetry} />
+        <StatusMessage title="Algo deu errado" description={state.message} onRetry={onRetry} />
       )}
       {state.status === 'ready' && (
         <ProfileContent slug={slug} profile={state.profile} initialPortfolio={state.portfolio} />
@@ -102,16 +107,16 @@ type ProfileContentProps = {
 }
 
 function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps) {
-  const navigate = useNavigate()
   const location = useLocation()
   const { status } = useAuth()
+  const goBack = useGoBack()
+  const { notice, share } = useShare(
+    (location.state as { message?: string } | null)?.message ?? null,
+  )
   const [tab, setTab] = useState<Tab>('portfolio')
   const [portfolio, setPortfolio] = useState(initialPortfolio)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(
-    (location.state as { message?: string } | null)?.message ?? null,
-  )
 
   const coverUrl = initialPortfolio.posts[0]?.coverUrl ?? null
   const place = [profile.neighborhood, profile.city].filter(Boolean).join(' · ')
@@ -124,34 +129,8 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
     }
   }, [profile.professionalName])
 
-  useEffect(() => {
-    if (!notice) return
-    const timer = setTimeout(() => setNotice(null), 2500)
-    return () => clearTimeout(timer)
-  }, [notice])
-
-  function goBack() {
-    // Quem abriu o link direto (ex.: pelo WhatsApp) não tem página anterior no app.
-    if (location.key === 'default') navigate('/')
-    else navigate(-1)
-  }
-
-  async function share() {
-    const url = `${window.location.origin}/p/${slug}`
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: `${profile.professionalName} no Servify`, url })
-      } catch {
-        // Compartilhamento cancelado pelo usuário.
-      }
-      return
-    }
-    try {
-      await navigator.clipboard.writeText(url)
-      setNotice('Link do perfil copiado!')
-    } catch {
-      setNotice('Não foi possível copiar o link.')
-    }
+  function shareProfile() {
+    return share(`/p/${slug}`, `${profile.professionalName} no Servify`)
   }
 
   async function loadMore() {
@@ -173,28 +152,21 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
 
   return (
     <>
-      <main className="mx-auto w-full max-w-[1200px] flex-1 pb-10 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-6 lg:py-10">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 pb-28 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-6 lg:py-10">
         <aside className="lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-6">
           <ProfileCover
             imageUrl={coverUrl}
             onBack={goBack}
-            onShare={share}
+            onShare={shareProfile}
             className="h-[180px] lg:hidden"
           />
 
-          <div className="relative -mt-16 ml-5 size-[120px] overflow-hidden rounded-full border-4 border-white bg-slate-200 lg:mt-0 lg:ml-0 lg:size-28 lg:border-0">
-            {profile.avatarUrl ? (
-              <img
-                src={profile.avatarUrl}
-                alt={`Foto de ${profile.professionalName}`}
-                className="size-full object-cover"
-              />
-            ) : (
-              <span className="flex size-full items-center justify-center text-slate-500">
-                <Icon src={userIcon} size={44} />
-              </span>
-            )}
-          </div>
+          <Avatar
+            src={profile.avatarUrl}
+            name={profile.professionalName}
+            iconSize={44}
+            className="relative -mt-16 ml-5 size-[120px] border-4 border-white lg:mt-0 lg:ml-0 lg:size-28 lg:border-0"
+          />
 
           <div className="px-5 pt-4 lg:px-0 lg:pt-5">
             <h1 className="text-2xl leading-[30px] font-bold text-slate-900">
@@ -236,7 +208,7 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
               )}
               <button
                 type="button"
-                onClick={share}
+                onClick={shareProfile}
                 className="border-brand-700 text-brand-700 hover:bg-brand-50 focus-visible:outline-brand-700 hidden h-12 items-center justify-center gap-2 rounded-xl border px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 lg:flex"
               >
                 <Icon src={shareIcon} size={18} />
@@ -327,14 +299,8 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
         </section>
       )}
 
-      {notice && (
-        <p
-          role="status"
-          className="fixed inset-x-0 bottom-6 mx-auto w-fit rounded-full bg-slate-900 px-4 py-2 text-sm text-white shadow-lg"
-        >
-          {notice}
-        </p>
-      )}
+      <Toast message={notice} />
+      <BottomNav />
     </>
   )
 }
@@ -389,32 +355,5 @@ function ProfileSkeleton() {
         ))}
       </div>
     </div>
-  )
-}
-
-type MessageProps = {
-  title: string
-  description: string
-  onRetry?: () => void
-}
-
-function Message({ title, description, onRetry }: MessageProps) {
-  return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
-      <h1 className="text-xl font-semibold text-slate-900">{title}</h1>
-      <p className="max-w-sm text-sm text-slate-500">{description}</p>
-      {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          className="bg-brand-700 hover:bg-brand-800 rounded-xl px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          Tentar novamente
-        </button>
-      )}
-      <Link to="/" className="text-brand-700 text-sm font-semibold hover:underline">
-        Voltar ao início
-      </Link>
-    </main>
   )
 }
