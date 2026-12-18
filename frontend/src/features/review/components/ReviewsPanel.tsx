@@ -6,7 +6,7 @@ import { Icon } from '../../../components/ui/Icon'
 import { errorMessage } from '../../../lib/api'
 import { useAuth } from '../../auth/AuthContext'
 import { EmptyState } from '../../provider/components/EmptyState'
-import { getRatingSummary, getReviews } from '../api'
+import { getMyReview, getRatingSummary, getReviews } from '../api'
 import type { RatingSummary, Review } from '../types'
 import { RatingOverview } from './RatingOverview'
 import { ReviewCard } from './ReviewCard'
@@ -22,7 +22,8 @@ type ReviewsState = {
 /** Aba Avaliações do perfil (tela 15, US11). */
 export function ReviewsPanel({ slug }: { slug: string }) {
   const navigate = useNavigate()
-  const { session, status } = useAuth()
+  const { session, status, request } = useAuth()
+  const [mine, setMine] = useState<Review | null>(null)
   const [state, setState] = useState<ReviewsState>({
     summary: null,
     reviews: [],
@@ -32,7 +33,21 @@ export function ReviewsPanel({ slug }: { slug: string }) {
   })
   const reviewPath = `/p/${slug}/avaliar`
   // Prestador não avalia (RN13); quem não entrou faz login e volta direto para a avaliação.
-  const canReview = status === 'anonymous' || session?.user.role === 'CLIENT'
+  const isClient = session?.user.role === 'CLIENT'
+  const canReview = status === 'anonymous' || isClient
+
+  useEffect(() => {
+    if (!isClient) return
+    let active = true
+    getMyReview(request, slug)
+      .then((review) => active && setMine(review))
+      .catch(() => {
+        // Sem essa informação o botão só fica como "Avaliar"; a tela de avaliação confere de novo.
+      })
+    return () => {
+      active = false
+    }
+  }, [isClient, request, slug])
 
   useEffect(() => {
     let active = true
@@ -96,7 +111,7 @@ export function ReviewsPanel({ slug }: { slug: string }) {
           className="border-brand-700 text-brand-700 hover:bg-brand-50 flex h-12 items-center justify-center gap-2 rounded-xl border text-sm font-semibold"
         >
           <Icon src={pencilIcon} size={18} />
-          Avaliar este profissional
+          {mine ? 'Editar minha avaliação' : 'Avaliar este profissional'}
         </button>
       )}
 
@@ -112,7 +127,7 @@ export function ReviewsPanel({ slug }: { slug: string }) {
         <ul className="flex flex-col gap-3">
           {reviews.map((review) => (
             <li key={review.id}>
-              <ReviewCard review={review} />
+              <ReviewCard review={review} mine={review.id === mine?.id} />
             </li>
           ))}
         </ul>
