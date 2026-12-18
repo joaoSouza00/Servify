@@ -61,6 +61,38 @@ public class ReviewService {
         return toResponse(review, client);
     }
 
+    /** US10 — a avaliação que o cliente logado deixou para este prestador, se houver. */
+    @Transactional(readOnly = true)
+    public ReviewResponse mine(UUID clientId, String slug) {
+        ProviderProfile provider = findProvider(slug);
+        return reviewRepository.findByClientIdAndProviderUserId(clientId, provider.getUserId())
+                .map(review -> toResponse(review, review.getClient()))
+                .orElseThrow(ReviewNotFoundException::new);
+    }
+
+    /** US10 — RN18 e RN16. */
+    @Transactional
+    public ReviewResponse update(UUID clientId, UUID reviewId, ReviewRequest request) {
+        Review review = findOwnReview(clientId, reviewId);
+        UUID providerId = review.getProvider().getUserId();
+        profileRepository.findByIdForUpdate(providerId);
+        review.update(request.rating().shortValue(), request.comment());
+        reviewRepository.flush();
+        ReviewResponse response = toResponse(review, review.getClient());
+        reviewRepository.recalculateRating(providerId);
+        return response;
+    }
+
+    /** US10 — a exclusão é definitiva; a nota do prestador volta a ser calculada sem ela. */
+    @Transactional
+    public void delete(UUID clientId, UUID reviewId) {
+        Review review = findOwnReview(clientId, reviewId);
+        UUID providerId = review.getProvider().getUserId();
+        profileRepository.findByIdForUpdate(providerId);
+        reviewRepository.delete(review);
+        reviewRepository.recalculateRating(providerId);
+    }
+
     /** US11 — RF17: das mais recentes para as mais antigas. */
     @Transactional(readOnly = true)
     public PageResponse<ReviewResponse> list(String slug, int page, int size) {
@@ -83,6 +115,14 @@ public class ReviewService {
                 .mapToObj(stars -> new StarCount(stars, counts.getOrDefault(stars, 0L)))
                 .toList();
         return new RatingSummary(provider.getRatingAvg(), provider.getRatingCount(), distribution);
+    }
+
+    private Review findOwnReview(UUID clientId, UUID reviewId) {
+        Review review = reviewRepository.findWithClientById(reviewId).orElseThrow(ReviewNotFoundException::new);
+        if (!review.isWrittenBy(clientId)) {
+            throw new NotReviewAuthorException();
+        }
+        return review;
     }
 
     private ProviderProfile findProvider(String slug) {

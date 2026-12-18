@@ -57,4 +57,13 @@ public class Review {
         this.rating = rating;
         this.comment = comment;
     }
+
+    boolean isWrittenBy(UUID clientId) {
+        return client.getId().equals(clientId);
+    }
+
+    void update(short rating, String comment) {
+        this.rating = rating;
+        this.comment = comment;
+    }
 }
