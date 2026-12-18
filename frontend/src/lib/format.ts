@@ -32,3 +32,27 @@ const plainNumber = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
 export function formatPriceInput(value: number | null): string {
   return value === null ? '' : plainNumber.format(value)
 }
+
+const relative = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
+
+const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['minute', 60],
+  ['hour', 60],
+  ['day', 24],
+  ['week', 7],
+  ['month', 30 / 7],
+  ['year', 12],
+]
+
+/** "há 2 dias", "ontem", "há 3 semanas". Abaixo de um minuto, "agora". */
+export function formatRelative(iso: string, now: Date = new Date()): string {
+  let value = (new Date(iso).getTime() - now.getTime()) / 1000 / 60
+  if (Math.abs(value) < 1) return 'agora'
+  for (let i = 0; i < STEPS.length; i++) {
+    const [unit] = STEPS[i]
+    const next = STEPS[i + 1]
+    if (!next || Math.abs(value) < next[1]) return relative.format(Math.round(value), unit)
+    value /= next[1]
+  }
+  return relative.format(Math.round(value), 'year')
+}
