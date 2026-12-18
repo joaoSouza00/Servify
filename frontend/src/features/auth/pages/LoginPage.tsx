@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import lockIcon from '../../../assets/icons/lock.svg'
 import mailIcon from '../../../assets/icons/mail.svg'
 import { Button } from '../../../components/ui/Button'
@@ -15,6 +15,9 @@ import { loginSchema, type LoginData, type LoginInput } from '../schemas'
 /** Tela 05 · Login (US02). */
 export function LoginPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  // Quem chegou aqui vindo de uma tela que pede login volta para ela depois de entrar.
+  const from = (location.state as { from?: string } | null)?.from ?? '/'
   const { signIn } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -32,7 +35,7 @@ export function LoginPage() {
     setFormError(null)
     try {
       signIn(await login(data))
-      navigate('/', { replace: true })
+      navigate(from, { replace: true })
     } catch (error) {
       // 401 e 429 trazem a mensagem pronta da API; ela é genérica de propósito
       // e não diz se o erro foi no e-mail ou na senha.
