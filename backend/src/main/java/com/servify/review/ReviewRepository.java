@@ -1,6 +1,10 @@
 package com.servify.review;
 
+import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -8,6 +12,13 @@ import org.springframework.data.jpa.repository.Query;
 interface ReviewRepository extends JpaRepository<Review, UUID> {
 
     boolean existsByClientIdAndProviderUserId(UUID clientId, UUID providerId);
+
+    @EntityGraph(attributePaths = "client")
+    Page<Review> findByProviderUserIdOrderByCreatedAtDescIdDesc(UUID providerId, Pageable pageable);
+
+    /** Cada linha é [nota, quantidade]; notas sem avaliação não aparecem. */
+    @Query("select r.rating, count(r) from Review r where r.provider.userId = :providerId group by r.rating")
+    List<Object[]> countByRating(UUID providerId);
 
     /** RN16: recalcula a partir da tabela de avaliações, que é a fonte da verdade (modelo-dados.md, seção 5). */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
