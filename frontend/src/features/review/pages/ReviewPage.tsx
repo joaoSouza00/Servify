@@ -1,25 +1,33 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import trashIcon from '../../../assets/icons/trash.svg'
 import { Alert } from '../../../components/ui/Alert'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button } from '../../../components/ui/Button'
+import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
+import { Icon } from '../../../components/ui/Icon'
 import { TextAreaField } from '../../../components/ui/TextAreaField'
 import { TopBar } from '../../../components/ui/TopBar'
 import { ApiError, errorMessage } from '../../../lib/api'
 import { useAuth } from '../../auth/AuthContext'
 import { getPublicProfile } from '../../provider/api'
 import type { PublicProfile } from '../../provider/types'
-import { createReview } from '../api'
+import { createReview, deleteReview, getMyReview, updateReview } from '../api'
 import { StarRatingInput } from '../components/StarRatingInput'
+import type { Review } from '../types'
 
 const COMMENT_MAX = 500
 
-/** Tela 16 · Avaliar serviço (US09). */
+/** Tela 16 · Avaliar serviço (US09). Quem já avaliou cai aqui para editar ou excluir (US10). */
 export function ReviewPage() {
   const { slug = '' } = useParams()
   const navigate = useNavigate()
   const { request } = useAuth()
   const [profile, setProfile] = useState<PublicProfile | null>(null)
+  const [existing, setExisting] = useState<Review | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
@@ -30,15 +38,23 @@ export function ReviewPage() {
 
   useEffect(() => {
     let active = true
-    getPublicProfile(slug)
-      .then((loaded) => active && setProfile(loaded))
+    Promise.all([getPublicProfile(slug), getMyReview(request, slug)])
+      .then(([loaded, review]) => {
+        if (!active) return
+        setProfile(loaded)
+        if (review) {
+          setExisting(review)
+          setRating(review.rating)
+          setComment(review.comment ?? '')
+        }
+      })
       .catch((error) => {
         if (active) setLoadError(errorMessage(error, 'Não foi possível carregar o profissional.'))
       })
     return () => {
       active = false
     }
-  }, [slug])
+  }, [request, slug])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -49,11 +65,13 @@ export function ReviewPage() {
     }
     setSending(true)
     try {
-      await createReview(request, slug, { rating, comment })
-      navigate(`/p/${slug}`, {
-        replace: true,
-        state: { message: 'Avaliação enviada. Obrigado!', tab: 'reviews' },
-      })
+      if (existing) {
+        await updateReview(request, existing.id, { rating, comment })
+        backToProfile('Avaliação atualizada!')
+      } else {
+        await createReview(request, slug, { rating, comment })
+        backToProfile('Avaliação enviada. Obrigado!')
+      }
     } catch (error) {
       setSending(false)
       if (error instanceof ApiError && error.status === 409) {
@@ -64,11 +82,28 @@ export function ReviewPage() {
     }
   }
 
+  function backToProfile(message: string) {
+    navigate(`/p/${slug}`, { replace: true, state: { message, tab: 'reviews' } })
+  }
+
+  async function remove() {
+    if (!existing) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await deleteReview(request, existing.id)
+      backToProfile('Avaliação excluída.')
+    } catch (error) {
+      setDeleting(false)
+      setDeleteError(errorMessage(error, 'Não foi possível excluir. Tente novamente.'))
+    }
+  }
+
   const place = profile && [profile.categoryName, profile.city].filter(Boolean).join(' · ')
 
   return (
     <>
-      <TopBar title="Avaliar serviço" />
+      <TopBar title={existing ? 'Editar avaliação' : 'Avaliar serviço'} />
 
       {loadError && (
         <div className="px-6 pt-4">
@@ -135,17 +170,42 @@ export function ReviewPage() {
               onChange={(event) => setComment(event.target.value)}
             />
           </div>
-          <p className="mt-3 text-xs text-slate-500">
-            Sua avaliação fica pública, com seu nome. Você poderá editá-la depois.
-          </p>
+          {!existing && (
+            <p className="mt-3 text-xs text-slate-500">
+              Sua avaliação fica pública, com seu nome. Você poderá editá-la depois.
+            </p>
+          )}
 
-          <div className="mt-auto pt-8">
+          <div className="mt-auto flex flex-col gap-2 pt-8">
             <Button type="submit" loading={sending}>
-              {sending ? 'Enviando…' : 'Enviar avaliação'}
+              {sending ? 'Salvando…' : existing ? 'Salvar alterações' : 'Enviar avaliação'}
             </Button>
+            {existing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteError(null)
+                  setConfirmDelete(true)
+                }}
+                className="mx-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50"
+              >
+                <Icon src={trashIcon} size={18} />
+                Excluir avaliação
+              </button>
+            )}
           </div>
         </form>
       )}
+      <ConfirmDialog
+        open={confirmDelete}
+        busy={deleting}
+        error={deleteError}
+        title="Excluir avaliação?"
+        description="Ela deixa de aparecer no perfil e de contar na nota do profissional. Essa ação não pode ser desfeita."
+        confirmLabel="Excluir"
+        onConfirm={remove}
+        onCancel={() => setConfirmDelete(false)}
+      />
     </>
   )
 }
