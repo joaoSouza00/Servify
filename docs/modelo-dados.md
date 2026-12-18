@@ -157,6 +157,8 @@ WHERE p.user_id = :providerId;
 
 Recalcular a partir de `reviews` (em vez de somar/subtrair incrementalmente) evita que a média "derive" com o tempo por causa de concorrência ou bugs: a fonte da verdade continua sendo a tabela `reviews`.
 
+Antes de gravar a avaliação, o serviço trava a linha do prestador (`SELECT ... FOR UPDATE`). Sem a trava, duas avaliações simultâneas no mesmo prestador poderiam recalcular a média cada uma sem enxergar a outra, já que no `READ COMMITTED` a subconsulta não vê o que a outra transação ainda não gravou. Com a trava, a segunda espera a primeira terminar e já calcula com as duas.
+
 ---
 
 ## 6. Plano de migrations (Flyway)
