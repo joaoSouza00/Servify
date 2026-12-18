@@ -35,6 +35,8 @@ public class SecurityConfig {
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET,
                                 "/api/categories", "/api/feed", "/api/posts/*", "/api/providers/**", "/uploads/**").permitAll()
+                        // RN13: só clientes avaliam.
+                        .requestMatchers(HttpMethod.POST, "/api/providers/*/reviews").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.POST, "/api/posts").hasRole("PROVIDER")
                         .requestMatchers(HttpMethod.PUT, "/api/posts/*").hasRole("PROVIDER")
                         .requestMatchers(HttpMethod.DELETE, "/api/posts/*").hasRole("PROVIDER")
