@@ -9,9 +9,11 @@ import com.servify.shared.web.PageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -47,5 +49,23 @@ public class ReviewController {
     @GetMapping("/api/providers/{slug}/reviews/summary")
     public RatingSummary summary(@PathVariable String slug) {
         return reviewService.summary(slug);
+    }
+
+    @GetMapping("/api/providers/{slug}/reviews/mine")
+    public ReviewResponse mine(@AuthenticationPrincipal Jwt jwt, @PathVariable String slug) {
+        return reviewService.mine(UUID.fromString(jwt.getSubject()), slug);
+    }
+
+    /** US10 — RF16 */
+    @PutMapping("/api/reviews/{id}")
+    public ReviewResponse update(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @Valid @RequestBody ReviewRequest request) {
+        return reviewService.update(UUID.fromString(jwt.getSubject()), id, request);
+    }
+
+    @DeleteMapping("/api/reviews/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
+        reviewService.delete(UUID.fromString(jwt.getSubject()), id);
     }
 }

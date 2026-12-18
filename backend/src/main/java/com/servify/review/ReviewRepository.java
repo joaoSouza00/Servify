@@ -1,6 +1,7 @@
 package com.servify.review;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +13,12 @@ import org.springframework.data.jpa.repository.Query;
 interface ReviewRepository extends JpaRepository<Review, UUID> {
 
     boolean existsByClientIdAndProviderUserId(UUID clientId, UUID providerId);
+
+    @EntityGraph(attributePaths = "client")
+    Optional<Review> findByClientIdAndProviderUserId(UUID clientId, UUID providerId);
+
+    @EntityGraph(attributePaths = {"client", "provider"})
+    Optional<Review> findWithClientById(UUID id);
 
     @EntityGraph(attributePaths = "client")
     Page<Review> findByProviderUserIdOrderByCreatedAtDescIdDesc(UUID providerId, Pageable pageable);
