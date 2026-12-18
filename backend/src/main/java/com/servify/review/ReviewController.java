@@ -1,15 +1,19 @@
 package com.servify.review;
 
+import com.servify.review.dto.RatingSummary;
 import com.servify.review.dto.ReviewRequest;
 import com.servify.review.dto.ReviewResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import com.servify.shared.web.PageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -28,5 +32,20 @@ public class ReviewController {
     public ReviewResponse create(
             @AuthenticationPrincipal Jwt jwt, @PathVariable String slug, @Valid @RequestBody ReviewRequest request) {
         return reviewService.create(UUID.fromString(jwt.getSubject()), slug, request);
+    }
+
+    /** US11 — lista pública e paginada (RF17). */
+    @GetMapping("/api/providers/{slug}/reviews")
+    public PageResponse<ReviewResponse> list(
+            @PathVariable String slug,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return reviewService.list(slug, page, size);
+    }
+
+    /** US11 — distribuição por estrelas (RF18). */
+    @GetMapping("/api/providers/{slug}/reviews/summary")
+    public RatingSummary summary(@PathVariable String slug) {
+        return reviewService.summary(slug);
     }
 }

@@ -4,17 +4,27 @@ import com.servify.account.AccountNotFoundException;
 import com.servify.provider.ProviderNotFoundException;
 import com.servify.provider.ProviderProfile;
 import com.servify.provider.ProviderProfileRepository;
+import com.servify.review.dto.RatingSummary;
+import com.servify.review.dto.RatingSummary.StarCount;
 import com.servify.review.dto.ReviewRequest;
 import com.servify.review.dto.ReviewResponse;
+import com.servify.shared.web.PageRequests;
+import com.servify.shared.web.PageResponse;
 import com.servify.user.User;
 import com.servify.user.UserRepository;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ReviewService {
+
+    static final int MAX_PAGE_SIZE = 30;
 
     private final ReviewRepository reviewRepository;
     private final ProviderProfileRepository profileRepository;
@@ -51,13 +61,40 @@ public class ReviewService {
         return toResponse(review, client);
     }
 
+    /** US11 — RF17: das mais recentes para as mais antigas. */
+    @Transactional(readOnly = true)
+    public PageResponse<ReviewResponse> list(String slug, int page, int size) {
+        ProviderProfile provider = findProvider(slug);
+        return PageResponse.from(reviewRepository
+                .findByProviderUserIdOrderByCreatedAtDescIdDesc(
+                        provider.getUserId(), PageRequests.of(page, size, MAX_PAGE_SIZE))
+                .map(review -> toResponse(review, review.getClient())));
+    }
+
+    /** US11 — RF18. A distribuição sempre traz as cinco notas, mesmo as que estão zeradas. */
+    @Transactional(readOnly = true)
+    public RatingSummary summary(String slug) {
+        ProviderProfile provider = findProvider(slug);
+        Map<Integer, Long> counts = new HashMap<>();
+        for (Object[] row : reviewRepository.countByRating(provider.getUserId())) {
+            counts.put(((Number) row[0]).intValue(), ((Number) row[1]).longValue());
+        }
+        List<StarCount> distribution = IntStream.iterate(5, stars -> stars >= 1, stars -> stars - 1)
+                .mapToObj(stars -> new StarCount(stars, counts.getOrDefault(stars, 0L)))
+                .toList();
+        return new RatingSummary(provider.getRatingAvg(), provider.getRatingCount(), distribution);
+    }
+
+    private ProviderProfile findProvider(String slug) {
+        return profileRepository.findPublicBySlug(slug).orElseThrow(ProviderNotFoundException::new);
+    }
+
     /**
      * Trava a linha do prestador até o fim da transação. Sem isso, duas avaliações
      * simultâneas podiam recalcular a média sem enxergar uma à outra.
      */
     private ProviderProfile lockProvider(String slug) {
-        ProviderProfile provider = profileRepository.findPublicBySlug(slug)
-                .orElseThrow(ProviderNotFoundException::new);
+        ProviderProfile provider = findProvider(slug);
         return profileRepository.findByIdForUpdate(provider.getUserId())
                 .orElseThrow(ProviderNotFoundException::new);
     }
