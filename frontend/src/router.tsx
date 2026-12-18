@@ -13,6 +13,7 @@ import { PostDetailPage } from './features/post/pages/PostDetailPage'
 import { MyPublicProfilePage } from './features/provider/pages/MyPublicProfilePage'
 import { ProviderProfilePage } from './features/provider/pages/ProviderProfilePage'
 import { PublicProfilePage } from './features/provider/pages/PublicProfilePage'
+import { ReviewPage } from './features/review/pages/ReviewPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
@@ -42,6 +43,15 @@ export const router = createBrowserRouter([
           { path: '/conta/dados', element: <EditAccountPage /> },
           { path: '/conta/senha', element: <ChangePasswordPage /> },
         ],
+      },
+    ],
+  },
+  {
+    element: <RequireAuth role="CLIENT" />,
+    children: [
+      {
+        element: <AuthLayout />,
+        children: [{ path: '/p/:slug/avaliar', element: <ReviewPage /> }],
       },
     ],
   },
