@@ -1,39 +1,91 @@
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import pencilIcon from '../../../assets/icons/pencil.svg'
 import starIcon from '../../../assets/icons/star.svg'
 import { Icon } from '../../../components/ui/Icon'
+import { errorMessage } from '../../../lib/api'
 import { useAuth } from '../../auth/AuthContext'
 import { EmptyState } from '../../provider/components/EmptyState'
-import { ratingLabel, reviewCountLabel } from '../../provider/rating'
-import { Stars } from './Stars'
+import { getRatingSummary, getReviews } from '../api'
+import type { RatingSummary, Review } from '../types'
+import { RatingOverview } from './RatingOverview'
+import { ReviewCard } from './ReviewCard'
 
-type ReviewsPanelProps = {
-  slug: string
-  ratingAvg: number
-  ratingCount: number
+type ReviewsState = {
+  summary: RatingSummary | null
+  reviews: Review[]
+  nextPage: number | null
+  loading: boolean
+  error: string | null
 }
 
-/** Aba Avaliações do perfil (tela 15). A lista e a distribuição por estrelas chegam na US11. */
-export function ReviewsPanel({ slug, ratingAvg, ratingCount }: ReviewsPanelProps) {
+/** Aba Avaliações do perfil (tela 15, US11). */
+export function ReviewsPanel({ slug }: { slug: string }) {
   const navigate = useNavigate()
   const { session, status } = useAuth()
+  const [state, setState] = useState<ReviewsState>({
+    summary: null,
+    reviews: [],
+    nextPage: null,
+    loading: true,
+    error: null,
+  })
   const reviewPath = `/p/${slug}/avaliar`
-  // Prestador não avalia (RN13); para quem não entrou, o login volta direto para cá.
+  // Prestador não avalia (RN13); quem não entrou faz login e volta direto para a avaliação.
   const canReview = status === 'anonymous' || session?.user.role === 'CLIENT'
+
+  useEffect(() => {
+    let active = true
+    Promise.all([getRatingSummary(slug), getReviews(slug, 0)])
+      .then(([summary, page]) => {
+        if (!active) return
+        setState({
+          summary,
+          reviews: page.content,
+          nextPage: page.last ? null : page.page + 1,
+          loading: false,
+          error: null,
+        })
+      })
+      .catch((error) => {
+        if (!active) return
+        setState((s) => ({
+          ...s,
+          loading: false,
+          error: errorMessage(error, 'Não foi possível carregar as avaliações.'),
+        }))
+      })
+    return () => {
+      active = false
+    }
+  }, [slug])
+
+  async function loadMore() {
+    if (state.nextPage === null) return
+    setState((s) => ({ ...s, loading: true, error: null }))
+    try {
+      const page = await getReviews(slug, state.nextPage)
+      setState((s) => ({
+        ...s,
+        reviews: [...s.reviews, ...page.content],
+        nextPage: page.last ? null : page.page + 1,
+        loading: false,
+      }))
+    } catch (error) {
+      setState((s) => ({
+        ...s,
+        loading: false,
+        error: errorMessage(error, 'Não foi possível carregar mais avaliações.'),
+      }))
+    }
+  }
+
+  const { summary, reviews } = state
+  const isEmpty = summary !== null && summary.ratingCount === 0
 
   return (
     <div className="flex flex-col gap-4">
-      {ratingCount > 0 && (
-        <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4">
-          <span className="text-5xl font-bold text-slate-900">
-            {ratingLabel(ratingAvg, ratingCount)}
-          </span>
-          <span className="flex flex-col gap-1">
-            <Stars value={ratingAvg} />
-            <span className="text-sm text-slate-500">{reviewCountLabel(ratingCount)}</span>
-          </span>
-        </div>
-      )}
+      {summary && summary.ratingCount > 0 && <RatingOverview summary={summary} />}
 
       {canReview && (
         <button
@@ -48,12 +100,42 @@ export function ReviewsPanel({ slug, ratingAvg, ratingCount }: ReviewsPanelProps
         </button>
       )}
 
-      {ratingCount === 0 && (
+      {isEmpty && (
         <EmptyState
           icon={starIcon}
           title="Ainda sem avaliações"
           description="Já contratou este profissional? Conte como foi e ajude outras pessoas."
         />
+      )}
+
+      {reviews.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {reviews.map((review) => (
+            <li key={review.id}>
+              <ReviewCard review={review} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {state.loading && (
+        <p className="text-center text-sm text-slate-500" aria-live="polite">
+          Carregando avaliações…
+        </p>
+      )}
+      {state.error && (
+        <p role="alert" className="text-center text-sm text-red-600">
+          {state.error}
+        </p>
+      )}
+      {!state.loading && state.nextPage !== null && (
+        <button
+          type="button"
+          onClick={loadMore}
+          className="text-brand-700 hover:bg-brand-50 mx-auto flex h-10 items-center rounded-xl px-5 text-sm font-semibold"
+        >
+          Ver mais avaliações
+        </button>
       )}
     </div>
   )

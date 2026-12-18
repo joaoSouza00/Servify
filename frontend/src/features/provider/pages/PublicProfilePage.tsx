@@ -270,13 +270,7 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
                   )}
                 </>
               ))}
-            {tab === 'reviews' && (
-              <ReviewsPanel
-                slug={slug}
-                ratingAvg={profile.ratingAvg}
-                ratingCount={profile.ratingCount}
-              />
-            )}
+            {tab === 'reviews' && <ReviewsPanel slug={slug} />}
           </div>
         </section>
       </main>
