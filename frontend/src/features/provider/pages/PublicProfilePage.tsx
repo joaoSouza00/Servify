@@ -3,7 +3,6 @@ import { Link, useLocation, useParams } from 'react-router'
 import cameraIcon from '../../../assets/icons/camera.svg'
 import mapPinIcon from '../../../assets/icons/map-pin.svg'
 import shareIcon from '../../../assets/icons/share.svg'
-import starIcon from '../../../assets/icons/star.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { BottomNav } from '../../../components/BottomNav'
 import { PublicHeader } from '../../../components/PublicHeader'
@@ -21,6 +20,7 @@ import { EmptyState } from '../components/EmptyState'
 import { PortfolioGrid } from '../components/PortfolioGrid'
 import { ProfileCover } from '../components/ProfileCover'
 import { RatingSummary } from '../components/RatingSummary'
+import { ReviewsPanel } from '../../review/components/ReviewsPanel'
 import type { PostSummary, PublicProfile } from '../types'
 
 type Tab = 'portfolio' | 'reviews'
@@ -113,7 +113,7 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
   const { notice, share } = useShare(
     (location.state as { message?: string } | null)?.message ?? null,
   )
-  const [tab, setTab] = useState<Tab>('portfolio')
+  const [tab, setTab] = useState<Tab>((location.state as { tab?: Tab } | null)?.tab ?? 'portfolio')
   const [portfolio, setPortfolio] = useState(initialPortfolio)
   const [loadingMore, setLoadingMore] = useState(false)
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
@@ -270,11 +270,11 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
                   )}
                 </>
               ))}
-            {tab === 'reviews' && profile.ratingCount === 0 && (
-              <EmptyState
-                icon={starIcon}
-                title="Ainda sem avaliações"
-                description="Este profissional ainda não recebeu avaliações."
+            {tab === 'reviews' && (
+              <ReviewsPanel
+                slug={slug}
+                ratingAvg={profile.ratingAvg}
+                ratingCount={profile.ratingCount}
               />
             )}
           </div>
