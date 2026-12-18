@@ -44,9 +44,8 @@ class EditPostControllerTests {
         String id = TestPosts.create(mockMvc, provider);
         String photo = imageIds(id)[0];
 
-        MockMultipartHttpServletRequestBuilder request = update(id, NEW_DESCRIPTION);
+        MockMultipartHttpServletRequestBuilder request = update(id, NEW_DESCRIPTION, TestPosts.ELETRICISTA);
         request.param("imageOrder", photo);
-        request.param("categoryId", String.valueOf(TestPosts.ELETRICISTA));
         request.param("priceMin", "300");
         request.param("priceMax", "900");
 
@@ -163,9 +162,13 @@ class EditPostControllerTests {
     }
 
     private static MockMultipartHttpServletRequestBuilder update(String id, String description) {
+        return update(id, description, TestPosts.PINTOR);
+    }
+
+    private static MockMultipartHttpServletRequestBuilder update(String id, String description, int categoryId) {
         MockMultipartHttpServletRequestBuilder request = multipart(HttpMethod.PUT, "/api/posts/" + id);
         request.param("description", description);
-        request.param("categoryId", String.valueOf(TestPosts.PINTOR));
+        request.param("categoryId", String.valueOf(categoryId));
         return request;
     }
 
