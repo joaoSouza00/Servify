@@ -100,6 +100,20 @@ npm run dev                   # http://localhost:5173
 
 A API sobe em `http://localhost:8080`. Health check: `http://localhost:8080/actuator/health`.
 
+## Testes
+
+```bash
+# Backend: integração com PostgreSQL real (Testcontainers, precisa do Docker) e unidade
+cd backend
+./mvnw verify                 # Windows: .\mvnw.cmd verify
+
+# Frontend: regras que rodam na tela (preço, nota, WhatsApp, filtros da busca)
+cd frontend
+npm test
+```
+
+O CI roda os dois a cada pull request.
+
 ## Autor
 
 **João Souza** — Estudante de Engenharia de Software (PUCRS)
