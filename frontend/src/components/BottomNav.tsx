@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router'
 import homeIcon from '../assets/icons/home.svg'
 import plusIcon from '../assets/icons/plus.svg'
+import searchIcon from '../assets/icons/search.svg'
 import userIcon from '../assets/icons/user.svg'
 import { useAuth } from '../features/auth/AuthContext'
 import { Icon } from './ui/Icon'
@@ -8,10 +9,7 @@ import { Icon } from './ui/Icon'
 const item =
   'flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700'
 
-/**
- * Barra de navegação do celular (Figma: BottomNav). Na web, o cabeçalho cumpre esse papel.
- * O item Buscar entra com a US12.
- */
+/** Barra de navegação do celular (Figma: BottomNav). Na web, o cabeçalho cumpre esse papel. */
 export function BottomNav() {
   const { session } = useAuth()
   const isProvider = session?.user.role === 'PROVIDER'
@@ -28,6 +26,13 @@ export function BottomNav() {
       >
         <Icon src={homeIcon} size={24} />
         Início
+      </NavLink>
+      <NavLink
+        to="/buscar"
+        className={({ isActive }) => `${item} ${isActive ? 'text-brand-700' : 'text-slate-500'}`}
+      >
+        <Icon src={searchIcon} size={24} />
+        Buscar
       </NavLink>
       {isProvider && (
         <NavLink
