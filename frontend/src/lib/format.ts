@@ -1,17 +1,22 @@
-const currency = new Intl.NumberFormat('pt-BR', {
+const wholeReais = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
-  minimumFractionDigits: 0,
-  maximumFractionDigits: 2,
+  maximumFractionDigits: 0,
 })
+const withCents = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+/** "R$ 800" quando não há centavos; "R$ 400,50" quando há (nunca "R$ 400,5"). */
+function money(value: number) {
+  return Number.isInteger(value) ? wholeReais.format(value) : withCents.format(value)
+}
 
 /** RN10: sem preço, exibe "Sob consulta". */
 export function formatPriceRange(min: number | null, max: number | null): string {
   if (min !== null && max !== null) {
-    return min === max ? currency.format(min) : `${currency.format(min)} – ${currency.format(max)}`
+    return min === max ? money(min) : `${money(min)} – ${money(max)}`
   }
-  if (min !== null) return `A partir de ${currency.format(min)}`
-  if (max !== null) return `Até ${currency.format(max)}`
+  if (min !== null) return `A partir de ${money(min)}`
+  if (max !== null) return `Até ${money(max)}`
   return 'Sob consulta'
 }
 
