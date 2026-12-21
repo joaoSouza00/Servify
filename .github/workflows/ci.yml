@@ -29,7 +29,7 @@ jobs:
       - run: ./mvnw -B verify
 
   frontend:
-    name: Frontend (lint + build)
+    name: Frontend (lint + testes + build)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -46,4 +46,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
+      - run: npm test
       - run: npm run build
