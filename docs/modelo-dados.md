@@ -135,7 +135,7 @@ Restrições de tabela: `UNIQUE (client_id, provider_id)` (RN14) e `CHECK (clien
 | `reviews (provider_id, created_at DESC)` | Lista de avaliações (RF17) |
 | `provider_profiles (category_id, city) WHERE completed` | Filtros de busca (RF19, RN05) |
 | `provider_profiles (rating_avg DESC, rating_count DESC) WHERE completed` | Ordenação da busca (RN20) |
-| GIN `pg_trgm` em `f_unaccent(lower(professional_name))`, `f_unaccent(lower(bio))` e `f_unaccent(lower(posts.description))` | Busca por palavra-chave sem acento e sem diferenciar maiúsculas (RN19) |
+| GIN `pg_trgm` em `f_unaccent(lower(professional_name))`, `f_unaccent(lower(coalesce(bio, '')))` e `f_unaccent(lower(posts.description)) WHERE deleted_at IS NULL` (V8) | Busca por palavra-chave sem acento e sem diferenciar maiúsculas (RN19). As expressões são as mesmas da consulta, senão o índice não é usado. |
 | `refresh_tokens (user_id)` | Logout de todas as sessões |
 
 > `unaccent()` não é `IMMUTABLE` e por isso não pode ser usada direto em índice. A migration cria um wrapper `f_unaccent()` imutável — detalhe clássico que vale citar em entrevista.
