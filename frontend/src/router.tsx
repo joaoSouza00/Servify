@@ -14,11 +14,13 @@ import { MyPublicProfilePage } from './features/provider/pages/MyPublicProfilePa
 import { ProviderProfilePage } from './features/provider/pages/ProviderProfilePage'
 import { PublicProfilePage } from './features/provider/pages/PublicProfilePage'
 import { ReviewPage } from './features/review/pages/ReviewPage'
+import { SearchPage } from './features/search/pages/SearchPage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
+  { path: '/buscar', element: <SearchPage /> },
   { path: '/p/:slug', element: <PublicProfilePage /> },
   { path: '/publicacao/:id', element: <PostDetailPage /> },
   {
