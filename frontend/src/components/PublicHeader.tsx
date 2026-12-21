@@ -1,10 +1,13 @@
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+import searchIcon from '../assets/icons/search.svg'
 import { useAuth } from '../features/auth/AuthContext'
+import { Icon } from './ui/Icon'
 import { Logo } from './ui/Logo'
 
 /** Cabeçalho das páginas públicas na web (tela 22). No celular não aparece. */
 export function PublicHeader() {
   const { status } = useAuth()
+  const navigate = useNavigate()
 
   return (
     <header className="hidden border-b border-slate-200 bg-white lg:block">
@@ -12,6 +15,26 @@ export function PublicHeader() {
         <Link to="/" aria-label="Servify, página inicial">
           <Logo />
         </Link>
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault()
+            const q = new FormData(event.currentTarget).get('q')?.toString().trim()
+            navigate(q ? `/buscar?q=${encodeURIComponent(q)}` : '/buscar')
+          }}
+          className="mx-8 max-w-md flex-1"
+        >
+          <label className="focus-within:border-brand-700 flex h-11 items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 text-slate-500">
+            <Icon src={searchIcon} size={18} />
+            <span className="sr-only">Buscar profissionais</span>
+            <input
+              name="q"
+              type="search"
+              placeholder="Buscar profissionais, serviços…"
+              className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500"
+            />
+          </label>
+        </form>
         {status === 'authenticated' && (
           <Link
             to="/conta"

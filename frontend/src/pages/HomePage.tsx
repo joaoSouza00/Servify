@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import cameraIcon from '../assets/icons/camera.svg'
+import searchIcon from '../assets/icons/search.svg'
 import { BottomNav } from '../components/BottomNav'
 import { PublicHeader } from '../components/PublicHeader'
+import { Icon } from '../components/ui/Icon'
 import { Logo } from '../components/ui/Logo'
 import { useAuth } from '../features/auth/AuthContext'
 import { getFeed } from '../features/feed/api'
@@ -38,11 +40,20 @@ export function HomePage() {
       <header className="sticky top-0 z-10 bg-white lg:hidden">
         <div className="flex h-[58px] items-center justify-between px-4">
           <Logo />
-          {status === 'anonymous' && (
-            <Link to="/entrar" className="text-brand-700 text-sm font-semibold">
-              Entrar
+          <div className="flex items-center gap-4">
+            {status === 'anonymous' && (
+              <Link to="/entrar" className="text-brand-700 text-sm font-semibold">
+                Entrar
+              </Link>
+            )}
+            <Link
+              to="/buscar"
+              aria-label="Buscar profissionais"
+              className="-m-2 rounded-full p-2 text-slate-700 hover:bg-slate-100"
+            >
+              <Icon src={searchIcon} size={24} />
             </Link>
-          )}
+          </div>
         </div>
         {categories.length > 0 && (
           <div className="pb-3">
