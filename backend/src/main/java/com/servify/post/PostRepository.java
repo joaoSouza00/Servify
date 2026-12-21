@@ -37,4 +37,7 @@ interface PostRepository extends JpaRepository<Post, UUID> {
     Page<PostSummary> findSummariesByProvider(UUID providerId, Pageable pageable);
 
     long countByProviderUserIdAndDeletedAtIsNull(UUID providerId);
+
+    @EntityGraph(attributePaths = "images")
+    List<Post> findByProviderUserIdAndDeletedAtIsNull(UUID providerId);
 }

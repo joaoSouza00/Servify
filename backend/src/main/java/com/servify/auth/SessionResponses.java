@@ -23,4 +23,11 @@ public final class SessionResponses {
                         tokens.accessTokenTtl().toSeconds(),
                         UserResponse.from(session.user())));
     }
+
+    /** Resposta sem corpo que apaga o cookie do refresh token. */
+    public static ResponseEntity<Void> ended() {
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE, RefreshTokenCookie.cleared().toString())
+                .build();
+    }
 }
