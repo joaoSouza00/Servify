@@ -132,7 +132,7 @@ Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio
 ### Busca e contato
 | ID | Regra |
 |---|---|
-| RN19 | A busca por palavra-chave considera nome profissional, descrição do perfil e descrição das publicações, sem diferenciar maiúsculas nem acentos. |
+| RN19 | A busca por palavra-chave considera nome profissional, descrição do perfil, nome da categoria e descrição das publicações, sem diferenciar maiúsculas nem acentos. O filtro de cidade também procura no bairro. |
 | RN20 | Ordenação padrão dos resultados da busca: nota média (desc), depois quantidade de avaliações (desc). |
 | RN21 | A mensagem pré-formatada do WhatsApp segue o modelo: "Olá, {nomeProfissional}! Vi seu trabalho no Servify e gostaria de um orçamento." |
 
