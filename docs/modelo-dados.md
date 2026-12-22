@@ -72,8 +72,10 @@ Banco: **PostgreSQL 16**. Evolução do schema exclusivamente por migrations Fly
 | id | `smallint` | PK |
 | name | `varchar(60)` | NOT NULL, UNIQUE |
 | slug | `varchar(60)` | NOT NULL, UNIQUE |
+| keywords | `varchar(300)` | NOT NULL, DEFAULT '' — sinônimos separados por vírgula (RN19) |
+| featured | `boolean` | NOT NULL, DEFAULT false — atalho no feed |
 
-Carga inicial por migration (RN23): Eletricista, Encanador, Pintor, Pedreiro, Marceneiro, Marido de aluguel, Diarista, Jardineiro, Manicure, Cabeleireiro, Barbeiro, Maquiador, Fotógrafo, Personal trainer, Professor particular, Mecânico, Técnico de informática, Outros.
+Carga por migration (RN23): a V4 criou as 18 primeiras (Eletricista, Encanador, Pintor, Pedreiro, Diarista, Outros...) e a V9 ampliou para 107 profissões, com sinônimos (ex.: Diarista: "faxina, faxineira, limpeza") e 12 marcadas como destaque.
 
 ### 3.4 `posts`
 | Coluna | Tipo | Restrições |
@@ -173,5 +175,6 @@ Antes de gravar a avaliação, o serviço trava a linha do prestador (`SELECT ..
 | `V6__create_posts.sql` | `posts`, `post_images` + índices | 2 |
 | `V7__create_reviews.sql` | `reviews` + índices | 3 |
 | `V8__create_search_indexes.sql` | Índices GIN de busca textual | 4 |
+| `V9__expand_categories.sql` | 107 profissões, sinônimos e destaques | 5 |
 
 Cada tabela nasce na sprint em que é usada — não se cria schema "adiantado".

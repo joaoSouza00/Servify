@@ -50,6 +50,8 @@ Table categories {
   id smallint [pk]
   name varchar(60) [not null, unique]
   slug varchar(60) [not null, unique]
+  keywords varchar(300) [not null, default: '', note: 'Sinônimos usados na busca (RN19)']
+  featured boolean [not null, default: false, note: 'Atalho no feed']
   Note: 'Lista fixa carregada por migration (RN23)'
 }
 

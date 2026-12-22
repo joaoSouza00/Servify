@@ -132,7 +132,7 @@ Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio
 ### Busca e contato
 | ID | Regra |
 |---|---|
-| RN19 | A busca por palavra-chave considera nome profissional, descrição do perfil, nome da categoria e descrição das publicações, sem diferenciar maiúsculas nem acentos. O filtro de cidade também procura no bairro. |
+| RN19 | A busca por palavra-chave considera nome profissional, descrição do perfil, nome e sinônimos da categoria (ex.: "faxina" encontra Diarista) e descrição das publicações, sem diferenciar maiúsculas nem acentos. O filtro de cidade também procura no bairro. |
 | RN20 | Ordenação padrão dos resultados da busca: nota média (desc), depois quantidade de avaliações (desc). |
 | RN21 | A mensagem pré-formatada do WhatsApp segue o modelo: "Olá, {nomeProfissional}! Vi seu trabalho no Servify e gostaria de um orçamento." |
 
@@ -144,7 +144,7 @@ Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio
 ### Categorias
 | ID | Regra |
 |---|---|
-| RN23 | As categorias são uma lista fixa, carregada por migration (seed). Não há cadastro de categoria pela interface no MVP. |
+| RN23 | As categorias (profissões) são uma lista fixa de cerca de 100 profissões comuns no Brasil, carregada por migration, cada uma com sinônimos. A escolha é feita num campo com busca enquanto se digita. Não há cadastro de profissão pela interface no MVP: quem não encontrar a sua escolhe "Outros" e descreve o serviço na bio. Uma lista fechada evita duplicadas e erros de digitação que quebrariam a busca e os filtros. |
 
 ---
 
