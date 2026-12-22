@@ -8,6 +8,7 @@ import com.servify.account.dto.UpdateAccountRequest;
 import com.servify.auth.SessionResponses;
 import com.servify.auth.dto.AuthResponse;
 import com.servify.auth.dto.UserResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Minha conta")
 @RestController
 @RequestMapping("/api/me")
 public class AccountController {

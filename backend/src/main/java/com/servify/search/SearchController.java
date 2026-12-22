@@ -2,12 +2,14 @@ package com.servify.search;
 
 import com.servify.search.dto.ProviderSearchResult;
 import com.servify.shared.web.PageResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** US12 — RF19. Pública; todos os filtros são opcionais e combináveis. */
+@Tag(name = "Busca")
 @RestController
 public class SearchController {
 

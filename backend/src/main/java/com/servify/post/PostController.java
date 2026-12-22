@@ -2,6 +2,7 @@ package com.servify.post;
 
 import com.servify.post.dto.CreatePostRequest;
 import com.servify.post.dto.PostResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+@Tag(name = "Publicações")
 @RestController
 public class PostController {
 
