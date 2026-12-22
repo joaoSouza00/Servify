@@ -1,10 +1,13 @@
 import { NavLink } from 'react-router'
 import homeIcon from '../assets/icons/home.svg'
+import messageIcon from '../assets/icons/message.svg'
 import plusIcon from '../assets/icons/plus.svg'
 import searchIcon from '../assets/icons/search.svg'
 import userIcon from '../assets/icons/user.svg'
 import { useAuth } from '../features/auth/AuthContext'
+import { useUnreadMessages } from '../features/chat/unread'
 import { Icon } from './ui/Icon'
+import { UnreadBadge } from './ui/UnreadBadge'
 
 const item =
   'flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-700'
@@ -13,6 +16,7 @@ const item =
 export function BottomNav() {
   const { session } = useAuth()
   const isProvider = session?.user.role === 'PROVIDER'
+  const unread = useUnreadMessages()
 
   return (
     <nav
@@ -43,6 +47,18 @@ export function BottomNav() {
             <Icon src={plusIcon} size={24} />
           </span>
           Anunciar
+        </NavLink>
+      )}
+      {session && (
+        <NavLink
+          to="/mensagens"
+          className={({ isActive }) => `${item} ${isActive ? 'text-brand-700' : 'text-slate-500'}`}
+        >
+          <span className="relative">
+            <Icon src={messageIcon} size={24} />
+            <UnreadBadge count={unread} className="absolute -top-1.5 -right-2.5" />
+          </span>
+          Mensagens
         </NavLink>
       )}
       <NavLink
