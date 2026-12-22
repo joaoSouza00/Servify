@@ -29,6 +29,13 @@ final class DemoCatalog {
     record Client(String email, String name) {
     }
 
+    /** Conversa entre um cliente e um prestador (índices em CLIENTS e PROVIDERS), há minutesAgo minutos. */
+    record Chat(int client, int provider, int minutesAgo, List<Line> lines) {
+    }
+
+    record Line(boolean fromClient, String text) {
+    }
+
     /** Nota e comentário de um cliente (pelo índice em CLIENTS) para um prestador (pelo índice em PROVIDERS). */
     record Review(int client, int provider, int rating, String comment, int daysAgo) {
     }
@@ -190,4 +197,20 @@ final class DemoCatalog {
             new Review(1, 11, 3, "Serviço bom, mas demorou mais do que o combinado.", 4),
             new Review(3, 11, 4, "Orçamento honesto.", 18),
             new Review(2, 12, 5, "Reforma do banheiro dentro do prazo e do orçamento.", 8));
+
+    static final List<Chat> CHATS = List.of(
+            new Chat(0, 0, 90, List.of(
+                    new Line(true, "Olá! Vi seu trabalho no Servify. Vocês pintam apartamento de 2 dormitórios?"),
+                    new Line(false, "Oi, Mariana! Pintamos sim. Qual o bairro?"),
+                    new Line(true, "Menino Deus. Seria a sala e os dois quartos."),
+                    new Line(false, "Ótimo, fica perto de mim. Posso passar amanhã às 9h para medir e "
+                            + "fazer o orçamento?"))),
+            new Chat(0, 1, 3 * 24 * 60, List.of(
+                    new Line(true, "Boa tarde! O disjuntor desarma quando ligo o chuveiro. Consegue olhar "
+                            + "essa semana?"),
+                    new Line(false, "Boa tarde! Consigo na quinta de manhã. Provavelmente o disjuntor é "
+                            + "menor do que o chuveiro pede, levo um novo."),
+                    new Line(true, "Perfeito, quinta então. Obrigada!"))),
+            new Chat(1, 0, 5 * 60, List.of(
+                    new Line(true, "Oi, Juliana! Você faz textura em parede externa?"))));
 }

@@ -57,6 +57,14 @@ class DemoDataSeederTests {
     }
 
     @Test
+    void criaAsConversasDeExemplo() {
+        assertThat(jdbc.queryForObject("select count(*) from conversations", Integer.class))
+                .isEqualTo(DemoCatalog.CHATS.size());
+        assertThat(jdbc.queryForObject("select count(*) from messages", Integer.class))
+                .isEqualTo(DemoCatalog.CHATS.stream().mapToInt(chat -> chat.lines().size()).sum());
+    }
+
+    @Test
     void naoDuplicaQuandoRodaDeNovo() {
         Integer before = jdbc.queryForObject("select count(*) from users", Integer.class);
 
