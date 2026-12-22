@@ -32,7 +32,8 @@ public class SecurityConfig {
                         // Endpoints de sessão: não usam o access token (refresh e logout usam o cookie).
                         .requestMatchers(HttpMethod.POST,
                                 "/api/auth/register", "/api/auth/login",
-                                "/api/auth/refresh", "/api/auth/logout").permitAll()
+                                "/api/auth/refresh", "/api/auth/logout",
+                                "/api/auth/password/forgot", "/api/auth/password/reset").permitAll()
                         // Vem antes da regra pública de /api/providers/**: precisa do usuário logado.
                         .requestMatchers(HttpMethod.GET, "/api/providers/*/reviews/mine").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.GET,
