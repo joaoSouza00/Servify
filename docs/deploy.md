@@ -42,7 +42,8 @@ As tabelas são criadas pelo Flyway na primeira vez que a API sobe.
 | `FRONTEND_URL` | endereço da Vercel, ex.: `https://servify.vercel.app` (usado no link do e-mail) |
 | `BREVO_API_KEY` / `MAIL_FROM` | passo 4; sem eles, o link de redefinição só aparece no log |
 
-O `JWT_SECRET` é gerado pelo próprio Render.
+O `JWT_SECRET` é gerado pelo próprio Render. O `DEMO_DATA` já vem como `true`: na primeira vez que a API
+sobe, ela cria os prestadores e avaliações fictícios da demonstração (as fotos vão para o Cloudinary).
 
 3. Depois do deploy, confira:
    - `https://servify-api.onrender.com/actuator/health` responde `{"status":"UP"}`;

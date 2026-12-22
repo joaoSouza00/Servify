@@ -147,6 +147,17 @@ npm run dev                   # http://localhost:5173
 - Sem `BREVO_API_KEY`, o link de redefinição de senha aparece no log da API.
 - Para rodar a API também em contêiner: `docker compose --profile app up -d --build`.
 
+### Dados de demonstração
+
+Com `DEMO_DATA=true` no `.env`, a API cria na primeira vez que sobe 13 prestadores de profissões e cidades diferentes, com publicações e avaliações. Assim dá para testar o feed, a busca e os filtros sem cadastrar nada.
+
+| Conta | E-mail | Senha |
+|---|---|---|
+| Cliente | `cliente@servify.demo` | `servify123` |
+| Prestador | `prestador@servify.demo` | `servify123` |
+
+Os perfis, as avaliações e os números de WhatsApp são fictícios, e as fotos foram geradas por IA.
+
 ## Testes
 
 ```bash
