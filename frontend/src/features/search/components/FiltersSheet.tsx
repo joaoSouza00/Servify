@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import mapPinIcon from '../../../assets/icons/map-pin.svg'
 import { Button } from '../../../components/ui/Button'
 import { TextField } from '../../../components/ui/TextField'
+import { CategoryCombobox } from '../../provider/components/CategoryCombobox'
 import type { Category } from '../../provider/types'
 import { RATING_OPTIONS } from '../filters'
 import type { SearchFilters } from '../types'
@@ -71,27 +72,13 @@ export function FiltersSheet({ open, filters, categories, onApply, onClose }: Fi
           onChange={(event) => setDraft({ ...draft, location: event.target.value })}
         />
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-xs font-medium text-slate-900">Categoria</legend>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((category) => (
-              <button
-                key={category.id}
-                type="button"
-                aria-pressed={draft.categoryId === category.id}
-                onClick={() =>
-                  setDraft({
-                    ...draft,
-                    categoryId: draft.categoryId === category.id ? null : category.id,
-                  })
-                }
-                className={chip(draft.categoryId === category.id)}
-              >
-                {category.name}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <CategoryCombobox
+          label="Profissão"
+          categories={categories}
+          value={draft.categoryId}
+          onChange={(categoryId) => setDraft({ ...draft, categoryId })}
+          placeholder="Todas as profissões"
+        />
 
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-xs font-medium text-slate-900">Nota mínima</legend>
