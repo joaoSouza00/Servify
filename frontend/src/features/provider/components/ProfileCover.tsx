@@ -1,6 +1,7 @@
 import backIcon from '../../../assets/icons/back.svg'
 import shareIcon from '../../../assets/icons/share.svg'
 import { OverlayButton } from '../../../components/ui/OverlayButton'
+import { imageUrl as toSize } from '../../../lib/imageUrl'
 
 type ProfileCoverProps = {
   /** Capa da publicação mais recente. Sem publicações, usa um fundo da marca. */
@@ -16,7 +17,11 @@ export function ProfileCover({ imageUrl, onBack, onShare, className = '' }: Prof
       className={`from-brand-800 to-brand-500 relative overflow-hidden bg-linear-to-br ${className}`}
     >
       {imageUrl && (
-        <img src={imageUrl} alt="" className="absolute inset-0 size-full object-cover" />
+        <img
+          src={toSize(imageUrl, 'full')}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+        />
       )}
       {onBack && (
         <OverlayButton

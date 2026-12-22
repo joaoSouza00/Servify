@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { PostSummary } from '../types'
+import { imageUrl } from '../../../lib/imageUrl'
 
 /** Grade do portfólio: 3 colunas no celular (tela 02) e 4 na web (tela 22). */
 export function PortfolioGrid({ posts }: { posts: PostSummary[] }) {
@@ -12,7 +13,7 @@ export function PortfolioGrid({ posts }: { posts: PostSummary[] }) {
             className="focus-visible:outline-brand-700 block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 lg:rounded-xl"
           >
             <img
-              src={post.coverUrl}
+              src={imageUrl(post.coverUrl, 'thumb')}
               alt={post.description}
               title={post.description}
               loading="lazy"

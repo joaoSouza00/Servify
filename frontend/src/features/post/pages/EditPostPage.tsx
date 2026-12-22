@@ -14,6 +14,7 @@ import { getPost, updatePost } from '../api'
 import { PostForm } from '../components/PostForm'
 import type { Post } from '../types'
 import { useDeletePost } from '../useDeletePost'
+import { imageUrl } from '../../../lib/imageUrl'
 
 /** Tela 12 · Editar publicação (US06). */
 export function EditPostPage() {
@@ -69,7 +70,10 @@ export function EditPostPage() {
             priceMin: formatPriceInput(post.priceMin),
             priceMax: formatPriceInput(post.priceMax),
           }}
-          initialPhotos={post.images.map((image) => ({ id: image.id, preview: image.url }))}
+          initialPhotos={post.images.map((image) => ({
+            id: image.id,
+            preview: imageUrl(image.url, 'thumb'),
+          }))}
           submitLabel="Salvar alterações"
           submittingLabel="Salvando…"
           failureMessage="Não foi possível salvar. Tente novamente."

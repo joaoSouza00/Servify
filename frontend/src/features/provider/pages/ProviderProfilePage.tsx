@@ -25,6 +25,7 @@ import {
   type ProviderProfileInput,
 } from '../schemas'
 import type { Category, ProviderProfile } from '../types'
+import { imageUrl } from '../../../lib/imageUrl'
 
 const FIELDS = [
   'professionalName',
@@ -180,7 +181,7 @@ export function ProviderProfilePage() {
           <div className="flex items-center gap-4 py-1">
             {avatarPreview || profile?.avatarUrl ? (
               <img
-                src={avatarPreview ?? profile?.avatarUrl ?? ''}
+                src={avatarPreview ?? imageUrl(profile?.avatarUrl ?? '', 'avatar')}
                 alt="Foto de perfil"
                 className="size-18 shrink-0 rounded-full object-cover"
               />

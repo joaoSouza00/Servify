@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { imageUrl } from '../../../lib/imageUrl'
 
 type ImageCarouselProps = {
   images: { position: number; url: string }[]
@@ -35,7 +36,7 @@ export function ImageCarousel({ images, alt, children, className = '' }: ImageCa
         {images.map((image, index) => (
           <img
             key={image.position}
-            src={image.url}
+            src={imageUrl(image.url, 'full')}
             alt={images.length > 1 ? `${alt} (foto ${index + 1} de ${images.length})` : alt}
             className="size-full shrink-0 snap-center object-cover"
           />
