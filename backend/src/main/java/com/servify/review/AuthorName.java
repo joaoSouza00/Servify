@@ -4,14 +4,14 @@ package com.servify.review;
  * Nome do autor como aparece nas avaliações: primeiro nome e inicial do último
  * sobrenome ("Diego Martins Souza" vira "Diego S."). Conta excluída vira "Usuário removido" (RN22).
  */
-final class AuthorName {
+public final class AuthorName {
 
-    static final String REMOVED = "Usuário removido";
+    public static final String REMOVED = "Usuário removido";
 
     private AuthorName() {
     }
 
-    static String of(String fullName, boolean removed) {
+    public static String of(String fullName, boolean removed) {
         if (removed || fullName == null || fullName.isBlank()) {
             return REMOVED;
         }

@@ -41,6 +41,8 @@ public class SecurityConfig {
                         // RN13: só clientes avaliam.
                         .requestMatchers(HttpMethod.POST, "/api/providers/*/reviews").hasRole("CLIENT")
                         .requestMatchers("/api/reviews/**").hasRole("CLIENT")
+                        // RN24: só o cliente inicia uma conversa.
+                        .requestMatchers(HttpMethod.POST, "/api/conversations").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.POST, "/api/posts").hasRole("PROVIDER")
                         .requestMatchers(HttpMethod.PUT, "/api/posts/*").hasRole("PROVIDER")
                         .requestMatchers(HttpMethod.DELETE, "/api/posts/*").hasRole("PROVIDER")
