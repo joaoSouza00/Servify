@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import cameraIcon from '../assets/icons/camera.svg'
 import searchIcon from '../assets/icons/search.svg'
 import { BottomNav } from '../components/BottomNav'
 import { PublicHeader } from '../components/PublicHeader'
 import { Icon } from '../components/ui/Icon'
 import { Logo } from '../components/ui/Logo'
+import { Toast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthContext'
 import { getFeed } from '../features/feed/api'
 import { CategoryChips } from '../features/feed/components/CategoryChips'
@@ -15,10 +16,13 @@ import { getCategories } from '../features/provider/api'
 import { EmptyState } from '../features/provider/components/EmptyState'
 import type { Category } from '../features/provider/types'
 import { errorMessage } from '../lib/api'
+import { useNotice } from '../lib/useNotice'
 
 /** Tela 01 · Feed (US07). */
 export function HomePage() {
   const { status } = useAuth()
+  const location = useLocation()
+  const [notice] = useNotice((location.state as { message?: string } | null)?.message ?? null)
   const [categories, setCategories] = useState<Category[]>([])
   const [categoryId, setCategoryId] = useState<number | null>(null)
 
@@ -72,6 +76,7 @@ export function HomePage() {
         <FeedList key={categoryId ?? 'todas'} categoryId={categoryId} />
       </main>
 
+      <Toast message={notice} />
       <BottomNav />
     </div>
   )
