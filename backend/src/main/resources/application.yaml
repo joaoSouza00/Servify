@@ -38,6 +38,9 @@ servify:
     # Sem BREVO_API_KEY o link de redefinição de senha vai para o log do backend.
     brevo-api-key: ${BREVO_API_KEY:}
     from: ${MAIL_FROM:}
+  demo-data:
+    # Com DEMO_DATA=true, a API cria prestadores e avaliações fictícios na primeira vez que sobe.
+    enabled: ${DEMO_DATA:false}
   storage:
     # Com CLOUDINARY_URL no .env as imagens vão para o Cloudinary (ADR-003);
     # sem ela, ficam numa pasta local (só para desenvolvimento).
