@@ -27,6 +27,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class SearchControllerTests {
 
     private static final int ENCANADOR = 2;
+    private static final int DIARISTA = 7;
 
     @Autowired
     private MockMvc mockMvc;
@@ -48,16 +49,24 @@ class SearchControllerTests {
 
     @Test
     void encontraPelaBioPelaCategoriaEPelasPublicacoes() throws Exception {
-        provider("Ana Reformas", TestPosts.PINTOR, "Faço textura grafiato e massa corrida.");
+        provider("Ana Reformas", TestPosts.PINTOR, "Restauração de casarões antigos.");
         provider("Bruno Hidráulica", ENCANADOR, null);
         Account withPost = provider("Carla Serviços", TestPosts.PINTOR, null);
         TestPosts.create(mockMvc, withPost);
 
-        search("q", "grafiato").andExpect(jsonPath("$.content[*].professionalName", contains("Ana Reformas")));
+        search("q", "casaroes").andExpect(jsonPath("$.content[*].professionalName", contains("Ana Reformas")));
         search("q", "encanador").andExpect(jsonPath("$.content[*].professionalName", contains("Bruno Hidráulica")));
         search("q", "fachada com textura")
                 .andExpect(jsonPath("$.content[*].professionalName", contains("Carla Serviços")))
                 .andExpect(jsonPath("$.content[0].coverUrl").isNotEmpty());
+    }
+
+    @Test
+    void encontraPelosSinonimosDaProfissao() throws Exception {
+        provider("Limpa Tudo", DIARISTA, null);
+        provider("Pinta Tudo", TestPosts.PINTOR, null);
+
+        search("q", "faxina").andExpect(jsonPath("$.content[*].professionalName", contains("Limpa Tudo")));
     }
 
     @Test

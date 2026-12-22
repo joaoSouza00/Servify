@@ -1,15 +1,13 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useId, useState } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import cameraIcon from '../../../assets/icons/camera.svg'
-import categoryIcon from '../../../assets/icons/category.svg'
 import mapPinIcon from '../../../assets/icons/map-pin.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
 import { Icon } from '../../../components/ui/Icon'
-import { SelectField } from '../../../components/ui/SelectField'
 import { TextAreaField } from '../../../components/ui/TextAreaField'
 import { TextField } from '../../../components/ui/TextField'
 import { TopBar } from '../../../components/ui/TopBar'
@@ -19,6 +17,7 @@ import { imageError, ACCEPTED_IMAGE_TYPES } from '../../../lib/images'
 import { formatWhatsApp, normalizeWhatsApp } from '../../../lib/whatsapp'
 import { useAuth } from '../../auth/AuthContext'
 import { changeAvatar, getCategories, getProviderProfile, saveProviderProfile } from '../api'
+import { CategoryCombobox } from '../components/CategoryCombobox'
 import {
   providerProfileSchema,
   type ProviderProfileData,
@@ -220,13 +219,21 @@ export function ProviderProfilePage() {
             error={errors.professionalName?.message}
             {...register('professionalName')}
           />
-          <SelectField
-            label="Categoria"
-            icon={categoryIcon}
-            placeholder="Escolha uma categoria"
-            options={categories.map((c) => ({ value: String(c.id), label: c.name }))}
-            error={errors.categoryId?.message}
-            {...register('categoryId')}
+          <Controller
+            control={control}
+            name="categoryId"
+            render={({ field }) => (
+              <CategoryCombobox
+                ref={field.ref}
+                label="Profissão"
+                categories={categories}
+                value={field.value ? Number(field.value) : null}
+                onChange={(id) => field.onChange(id === null ? '' : String(id))}
+                onBlur={field.onBlur}
+                error={errors.categoryId?.message}
+                hint="Não achou a sua? Escolha Outros e explique na descrição."
+              />
+            )}
           />
           <div className="grid grid-cols-2 gap-3">
             <TextField

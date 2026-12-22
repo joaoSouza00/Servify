@@ -2,6 +2,9 @@ export type Category = {
   id: number
   name: string
   slug: string
+  /** Sinônimos separados por vírgula (ex.: "faxina, limpeza"). */
+  keywords: string
+  featured: boolean
 }
 
 export type ProviderProfile = {

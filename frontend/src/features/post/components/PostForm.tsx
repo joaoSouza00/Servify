@@ -1,15 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { useForm, useWatch } from 'react-hook-form'
-import categoryIcon from '../../../assets/icons/category.svg'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
-import { SelectField } from '../../../components/ui/SelectField'
 import { TextAreaField } from '../../../components/ui/TextAreaField'
 import { TextField } from '../../../components/ui/TextField'
 import { ApiError, errorMessage } from '../../../lib/api'
 import { applyFieldErrors } from '../../../lib/forms'
 import { imageError } from '../../../lib/images'
+import { CategoryCombobox } from '../../provider/components/CategoryCombobox'
 import type { Category } from '../../provider/types'
 import { postSchema, type PostData, type PostInput } from '../schemas'
 import { PhotoPicker, type Photo } from './PhotoPicker'
@@ -142,13 +141,20 @@ export function PostForm({
         error={errors.description?.message}
         {...register('description')}
       />
-      <SelectField
-        label="Categoria"
-        icon={categoryIcon}
-        placeholder="Escolha uma categoria"
-        options={categories.map((c) => ({ value: String(c.id), label: c.name }))}
-        error={errors.categoryId?.message}
-        {...register('categoryId')}
+      <Controller
+        control={control}
+        name="categoryId"
+        render={({ field }) => (
+          <CategoryCombobox
+            ref={field.ref}
+            label="Categoria"
+            categories={categories}
+            value={field.value ? Number(field.value) : null}
+            onChange={(id) => field.onChange(id === null ? '' : String(id))}
+            onBlur={field.onBlur}
+            error={errors.categoryId?.message}
+          />
+        )}
       />
       <div className="grid grid-cols-2 gap-3">
         <TextField

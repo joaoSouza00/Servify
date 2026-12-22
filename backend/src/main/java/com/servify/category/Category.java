@@ -8,7 +8,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** Categorias fixas, carregadas por migration (RN23). */
+/** Profissões fixas, carregadas por migration (RN23). */
 @Entity
 @Table(name = "categories")
 @Getter
@@ -23,4 +23,12 @@ public class Category {
 
     @Column(nullable = false, length = 60)
     private String slug;
+
+    /** Sinônimos separados por vírgula, usados na busca e no campo de escolha. */
+    @Column(nullable = false, length = 300)
+    private String keywords;
+
+    /** Aparece como atalho no feed. */
+    @Column(nullable = false)
+    private boolean featured;
 }

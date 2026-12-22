@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { Category } from '../../provider/types'
 
 type CategoryChipsProps = {
@@ -6,9 +7,12 @@ type CategoryChipsProps = {
   onSelect: (categoryId: number | null) => void
 }
 
-/** Filtro do feed por categoria (Figma: Chip). Rola na horizontal no celular. */
+/**
+ * Atalhos do feed para as profissões em destaque (Figma: Chip). As outras ficam na busca.
+ * Rola na horizontal no celular.
+ */
 export function CategoryChips({ categories, selected, onSelect }: CategoryChipsProps) {
-  const options = [{ id: null, name: 'Todas' }, ...categories]
+  const options = [{ id: null, name: 'Todas' }, ...categories.filter((c) => c.featured)]
 
   return (
     <div
@@ -34,6 +38,12 @@ export function CategoryChips({ categories, selected, onSelect }: CategoryChipsP
           </button>
         )
       })}
+      <Link
+        to="/buscar"
+        className="text-brand-700 flex h-9 shrink-0 items-center rounded-full px-3 text-sm font-semibold hover:underline"
+      >
+        Mais profissões
+      </Link>
     </div>
   )
 }

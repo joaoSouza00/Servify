@@ -1,6 +1,8 @@
 package com.servify.provider;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -35,8 +37,10 @@ class ProviderProfileControllerTests {
     void listaAsCategoriasSemLogin() throws Exception {
         mockMvc.perform(get("/api/categories"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(18)))
-                .andExpect(jsonPath("$[0].name").value("Barbeiro"));
+                .andExpect(jsonPath("$", hasSize(107)))
+                .andExpect(jsonPath("$[0].name").value("Adestrador"))
+                .andExpect(jsonPath("$[?(@.name == 'Diarista')].keywords", hasItem(containsString("faxina"))))
+                .andExpect(jsonPath("$[?(@.featured == true)]", hasSize(12)));
     }
 
     @Test
