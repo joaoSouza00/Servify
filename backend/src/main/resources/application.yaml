@@ -43,6 +43,13 @@ servify:
     cloudinary-url: ${CLOUDINARY_URL:}
     local-dir: uploads
 
+# RNF13: documentação da API em /swagger-ui.
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+    operations-sorter: method
+    tags-sorter: alpha
+
 server:
   error:
     include-message: never
