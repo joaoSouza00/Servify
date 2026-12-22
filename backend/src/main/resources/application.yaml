@@ -29,6 +29,14 @@ servify:
       issuer: servify-api
       access-token-ttl: 15m
       refresh-token-ttl: 7d
+  password-reset:
+    ttl: 30m
+    # Endereço do frontend usado no link enviado por e-mail.
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  mail:
+    # Sem BREVO_API_KEY o link de redefinição de senha vai para o log do backend.
+    brevo-api-key: ${BREVO_API_KEY:}
+    from: ${MAIL_FROM:}
   storage:
     # Com CLOUDINARY_URL no .env as imagens vão para o Cloudinary (ADR-003);
     # sem ela, ficam numa pasta local (só para desenvolvimento).

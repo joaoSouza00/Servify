@@ -7,3 +7,4 @@ Cada ADR registra uma decisão técnica importante: o contexto, o que foi decidi
 | [001](0001-stack-tecnologica.md) | Stack tecnológica do MVP | Aceita |
 | [002](0002-autenticacao-jwt.md) | Autenticação com JWT e refresh token | Aceita |
 | [003](0003-armazenamento-de-imagens.md) | Armazenamento de imagens no Cloudinary | Aceita |
+| [004](0004-envio-de-email.md) | Envio de e-mail pela API do Brevo | Aceita |

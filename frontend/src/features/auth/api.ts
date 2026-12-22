@@ -1,5 +1,5 @@
 import { apiPost } from '../../lib/api'
-import type { LoginData, SignupData } from './schemas'
+import type { ForgotPasswordData, LoginData, SignupData } from './schemas'
 import type { AuthResponse } from './types'
 
 /** US01 — POST /api/auth/register */
@@ -31,4 +31,14 @@ export function refreshSession() {
 /** US02 — POST /api/auth/logout */
 export function logout() {
   return apiPost<void>('/auth/logout')
+}
+
+/** US15 — POST /api/auth/password/forgot */
+export function requestPasswordReset(data: ForgotPasswordData) {
+  return apiPost<void>('/auth/password/forgot', data)
+}
+
+/** US15 — POST /api/auth/password/reset */
+export function resetPassword(token: string, newPassword: string) {
+  return apiPost<void>('/auth/password/reset', { token, newPassword })
 }

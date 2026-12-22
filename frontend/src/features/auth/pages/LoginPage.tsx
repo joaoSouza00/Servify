@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router'
 import lockIcon from '../../../assets/icons/lock.svg'
 import mailIcon from '../../../assets/icons/mail.svg'
+import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
 import { Logo } from '../../../components/ui/Logo'
 import { TextField } from '../../../components/ui/TextField'
@@ -17,7 +18,8 @@ export function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
   // Quem chegou aqui vindo de uma tela que pede login volta para ela depois de entrar.
-  const from = (location.state as { from?: string } | null)?.from ?? '/'
+  const state = location.state as { from?: string; message?: string } | null
+  const from = state?.from ?? '/'
   const { signIn } = useAuth()
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -62,6 +64,8 @@ export function LoginPage() {
         </h1>
         <p className="text-sm text-slate-500">Entre para ver profissionais e suas avaliações.</p>
       </div>
+
+      {state?.message && !formError && <Alert tone="success">{state.message}</Alert>}
 
       {formError && (
         <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">

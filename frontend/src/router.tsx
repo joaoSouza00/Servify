@@ -7,7 +7,9 @@ import { EditAccountPage } from './features/account/pages/EditAccountPage'
 import { MyReviewsPage } from './features/account/pages/MyReviewsPage'
 import { GuestOnly } from './features/auth/components/GuestOnly'
 import { RequireAuth } from './features/auth/components/RequireAuth'
+import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
+import { ResetPasswordPage } from './features/auth/pages/ResetPasswordPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
 import { EditPostPage } from './features/post/pages/EditPostPage'
 import { NewPostPage } from './features/post/pages/NewPostPage'
@@ -33,9 +35,14 @@ export const router = createBrowserRouter([
         children: [
           { path: '/entrar', element: <LoginPage /> },
           { path: '/cadastro', element: <SignupPage /> },
+          { path: '/recuperar-senha', element: <ForgotPasswordPage /> },
         ],
       },
     ],
+  },
+  {
+    element: <AuthLayout />,
+    children: [{ path: '/redefinir-senha', element: <ResetPasswordPage /> }],
   },
   {
     element: <RequireAuth />,

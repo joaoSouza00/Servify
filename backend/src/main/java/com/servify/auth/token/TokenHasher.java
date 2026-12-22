@@ -9,13 +9,13 @@ import java.util.HexFormat;
  * Hash SHA-256 dos tokens opacos. O banco guarda só o hash (ADR-002):
  * se ele vazar, os tokens não podem ser reutilizados.
  */
-final class TokenHasher {
+public final class TokenHasher {
 
     private TokenHasher() {
     }
 
     /** Retorna o SHA-256 em hexadecimal (64 caracteres). */
-    static String sha256(String value) {
+    public static String sha256(String value) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             return HexFormat.of().formatHex(digest.digest(value.getBytes(StandardCharsets.UTF_8)));
