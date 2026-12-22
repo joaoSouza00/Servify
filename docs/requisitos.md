@@ -20,7 +20,7 @@ O Servify é uma plataforma web de portfólio e reputação para prestadores de 
 
 ### 1.2 Fora do escopo do MVP
 
-Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio geográfico (PostGIS), app mobile nativo, painel administrativo, verificação de identidade do prestador e resposta do prestador às avaliações.
+Agendamento, pagamentos, chat em tempo real (o MVP tem mensagens com atualização periódica, RF22), favoritos, notificações push ou por e-mail, busca por raio geográfico (PostGIS), app mobile nativo, painel administrativo, verificação de identidade do prestador e resposta do prestador às avaliações.
 
 ---
 
@@ -66,6 +66,7 @@ Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio
 | RF19 | O sistema deve permitir buscar prestadores por palavra-chave, categoria, cidade e nota mínima. | Must |
 | RF20 | O sistema deve listar as categorias de serviço disponíveis. | Must |
 | RF21 | O sistema deve oferecer botão de contato que abre o WhatsApp do prestador com mensagem pré-formatada. | Must |
+| RF22 | O cliente deve poder enviar mensagens a um prestador pela plataforma, e os dois devem ver suas conversas e quantas mensagens não leram. | Should |
 
 ---
 
@@ -135,6 +136,13 @@ Agendamento, pagamentos, chat interno, favoritos, notificações, busca por raio
 | RN19 | A busca por palavra-chave considera nome profissional, descrição do perfil, nome e sinônimos da categoria (ex.: "faxina" encontra Diarista) e descrição das publicações, sem diferenciar maiúsculas nem acentos. O filtro de cidade também procura no bairro. |
 | RN20 | Ordenação padrão dos resultados da busca: nota média (desc), depois quantidade de avaliações (desc). |
 | RN21 | A mensagem pré-formatada do WhatsApp segue o modelo: "Olá, {nomeProfissional}! Vi seu trabalho no Servify e gostaria de um orçamento." |
+
+### Mensagens
+| ID | Regra |
+|---|---|
+| RN24 | Só o cliente inicia uma conversa, e existe no máximo uma conversa por par cliente-prestador. Uma nova mensagem pelo perfil continua a conversa existente. |
+| RN25 | A mensagem tem de 1 a 1.000 caracteres (espaços nas pontas não contam). Só os dois participantes veem e enviam mensagens na conversa. |
+| RN26 | Não lidas são as mensagens do outro participante enviadas depois da última vez que a conversa foi aberta. Enviar uma mensagem também marca a conversa como lida. Quem excluiu a conta aparece como "Usuário removido" e não recebe mais mensagens. |
 
 ### Privacidade
 | ID | Regra |
@@ -263,6 +271,14 @@ Estimativa em story points (Fibonacci). Critérios de aceite no formato Dado / Q
 - O link expira em 30 minutos e só pode ser usado uma vez.
 - A resposta é a mesma se o e-mail existe ou não (evita enumeração de usuários).
 
+**US16 — Mensagens** · RF22 · 8 pts
+> Como cliente, quero conversar com o prestador pelo Servify, para combinar o serviço sem sair da plataforma.
+
+- No perfil do prestador, "Enviar mensagem" abre a conversa (ou cria na primeira mensagem). (RN24)
+- A aba Mensagens lista as conversas da mais recente para a mais antiga, com a última mensagem e o número de não lidas. (RN26)
+- Com a conversa aberta, as mensagens novas aparecem em até 5 segundos.
+- Quem não participa da conversa recebe 404. (RN25)
+
 ---
 
 ## 6. Limitações conhecidas e riscos
@@ -272,5 +288,6 @@ Estimativa em story points (Fibonacci). Critérios de aceite no formato Dado / Q
 | Avaliações sem comprovação | Como o contato acontece fora da plataforma (WhatsApp), não é possível provar que o cliente contratou o serviço. | Uma avaliação por cliente por prestador (RN14). Em versão futura, avaliação vinculada a uma conversa ou agendamento. |
 | Prestador sem verificação | Não há validação de identidade ou CNPJ. | Planejado para pós-MVP (selo "Perfil verificado"). |
 | Custo de mídia | Uploads consomem armazenamento e banda. | Limites da RN08 e compressão pelo Cloudinary. |
+| Mensagens sem tempo real | As mensagens são buscadas a cada 5 segundos com a conversa aberta, e não há aviso por e-mail ou push. | Contador de não lidas no menu. Em versão futura, WebSocket e notificações. |
 | Prazo | Desenvolvimento individual com prazo até janeiro. | Priorização MoSCoW: itens *Should* e *Could* podem ir para a v2 sem comprometer o MVP. |
 

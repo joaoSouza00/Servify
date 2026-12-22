@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
 import cameraIcon from '../../../assets/icons/camera.svg'
 import mapPinIcon from '../../../assets/icons/map-pin.svg'
+import messageIcon from '../../../assets/icons/message.svg'
 import shareIcon from '../../../assets/icons/share.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { BottomNav } from '../../../components/BottomNav'
@@ -109,8 +110,9 @@ type ProfileContentProps = {
 
 function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps) {
   const location = useLocation()
-  const { status } = useAuth()
+  const { status, session } = useAuth()
   const goBack = useGoBack()
+  const canMessage = session?.user.role !== 'PROVIDER'
   const { notice, share } = useShare(
     (location.state as { message?: string } | null)?.message ?? null,
   )
@@ -207,6 +209,15 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
                   <Icon src={whatsappIcon} size={20} />
                   Chamar no WhatsApp
                 </a>
+              )}
+              {canMessage && (
+                <Link
+                  to={`/mensagens/com/${slug}`}
+                  className="border-brand-700 text-brand-700 hover:bg-brand-50 focus-visible:outline-brand-700 flex h-12 items-center justify-center gap-2 rounded-xl border px-6 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <Icon src={messageIcon} size={20} />
+                  Enviar mensagem
+                </Link>
               )}
               <button
                 type="button"

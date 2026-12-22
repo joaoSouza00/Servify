@@ -3,6 +3,7 @@ package com.servify.demo;
 import com.servify.auth.AuthService;
 import com.servify.auth.dto.RegisterRequest;
 import com.servify.category.CategoryRepository;
+import com.servify.chat.ConversationService;
 import com.servify.demo.DemoCatalog.Provider;
 import com.servify.post.PostService;
 import com.servify.post.dto.CreatePostRequest;
@@ -41,6 +42,7 @@ public class DemoDataSeeder {
     private final ProviderProfileService profileService;
     private final PostService postService;
     private final ReviewService reviewService;
+    private final ConversationService conversationService;
     private final JdbcTemplate jdbc;
 
     public DemoDataSeeder(
@@ -50,6 +52,7 @@ public class DemoDataSeeder {
             ProviderProfileService profileService,
             PostService postService,
             ReviewService reviewService,
+            ConversationService conversationService,
             JdbcTemplate jdbc) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
@@ -57,6 +60,7 @@ public class DemoDataSeeder {
         this.profileService = profileService;
         this.postService = postService;
         this.reviewService = reviewService;
+        this.conversationService = conversationService;
         this.jdbc = jdbc;
     }
 
@@ -67,9 +71,12 @@ public class DemoDataSeeder {
         }
         log.info("Criando dados de demonstração...");
 
+        List<UUID> providers = new ArrayList<>();
         List<String> slugs = new ArrayList<>();
         for (Provider provider : DemoCatalog.PROVIDERS) {
-            slugs.add(createProvider(provider));
+            UUID userId = register(provider.name(), provider.email(), Role.PROVIDER).getId();
+            providers.add(userId);
+            slugs.add(createProfile(userId, provider));
         }
         List<UUID> clients = DemoCatalog.CLIENTS.stream()
                 .map(client -> register(client.name(), client.email(), Role.CLIENT).getId())
@@ -79,13 +86,15 @@ public class DemoDataSeeder {
                     new ReviewRequest(review.rating(), review.comment())).id();
             backdate("reviews", id, review.daysAgo());
         }
+        for (DemoCatalog.Chat chat : DemoCatalog.CHATS) {
+            createChat(chat, clients.get(chat.client()), providers.get(chat.provider()), slugs.get(chat.provider()));
+        }
 
-        log.info("Dados de demonstração criados: {} prestadores, {} clientes e {} avaliações.",
-                slugs.size(), clients.size(), DemoCatalog.REVIEWS.size());
+        log.info("Dados de demonstração criados: {} prestadores, {} clientes, {} avaliações e {} conversas.",
+                slugs.size(), clients.size(), DemoCatalog.REVIEWS.size(), DemoCatalog.CHATS.size());
     }
 
-    private String createProvider(Provider provider) {
-        UUID userId = register(provider.name(), provider.email(), Role.PROVIDER).getId();
+    private String createProfile(UUID userId, Provider provider) {
         short categoryId = categoryRepository.findBySlug(provider.categorySlug())
                 .orElseThrow(() -> new IllegalStateException("Categoria inexistente: " + provider.categorySlug()))
                 .getId();
@@ -102,6 +111,21 @@ public class DemoDataSeeder {
             backdate("posts", postId, post.daysAgo());
         }
         return slug;
+    }
+
+    private void createChat(DemoCatalog.Chat chat, UUID clientId, UUID providerId, String slug) {
+        List<DemoCatalog.Line> lines = chat.lines();
+        UUID conversationId = conversationService.start(clientId, slug, lines.getFirst().text());
+        for (DemoCatalog.Line line : lines.subList(1, lines.size())) {
+            conversationService.send(line.fromClient() ? clientId : providerId, conversationId, line.text());
+        }
+        // Mantém a ordem das mensagens e as leituras, só leva tudo para o passado.
+        jdbc.update("UPDATE messages SET created_at = created_at - make_interval(mins => ?) WHERE conversation_id = ?",
+                chat.minutesAgo(), conversationId);
+        jdbc.update("UPDATE conversations SET last_message_at = last_message_at - make_interval(mins => ?), "
+                + "client_last_read_at = client_last_read_at - make_interval(mins => ?), "
+                + "provider_last_read_at = provider_last_read_at - make_interval(mins => ?) WHERE id = ?",
+                chat.minutesAgo(), chat.minutesAgo(), chat.minutesAgo(), conversationId);
     }
 
     private User register(String name, String email, Role role) {

@@ -1,13 +1,17 @@
 import { Link, useNavigate } from 'react-router'
+import messageIcon from '../assets/icons/message.svg'
 import searchIcon from '../assets/icons/search.svg'
 import { useAuth } from '../features/auth/AuthContext'
+import { useUnreadMessages } from '../features/chat/unread'
 import { Icon } from './ui/Icon'
 import { Logo } from './ui/Logo'
+import { UnreadBadge } from './ui/UnreadBadge'
 
 /** Cabeçalho das páginas públicas na web (tela 22). No celular não aparece. */
 export function PublicHeader() {
   const { status } = useAuth()
   const navigate = useNavigate()
+  const unread = useUnreadMessages()
 
   return (
     <header className="hidden border-b border-slate-200 bg-white lg:block">
@@ -36,12 +40,24 @@ export function PublicHeader() {
           </label>
         </form>
         {status === 'authenticated' && (
-          <Link
-            to="/conta"
-            className="border-brand-700 text-brand-700 hover:bg-brand-50 rounded-xl border px-4 py-2.5 text-sm font-semibold"
-          >
-            Minha conta
-          </Link>
+          <nav aria-label="Conta" className="flex items-center gap-2">
+            <Link
+              to="/mensagens"
+              className="relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
+            >
+              <span className="relative">
+                <Icon src={messageIcon} size={20} />
+                <UnreadBadge count={unread} className="absolute -top-2 -right-2.5" />
+              </span>
+              Mensagens
+            </Link>
+            <Link
+              to="/conta"
+              className="border-brand-700 text-brand-700 hover:bg-brand-50 rounded-xl border px-4 py-2.5 text-sm font-semibold"
+            >
+              Minha conta
+            </Link>
+          </nav>
         )}
         {status === 'anonymous' && (
           <nav aria-label="Acesso" className="flex items-center gap-3">

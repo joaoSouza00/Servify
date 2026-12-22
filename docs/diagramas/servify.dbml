@@ -137,3 +137,27 @@ TableGroup portfolio {
 TableGroup reputacao {
   reviews
 }
+
+Table conversations {
+  id uuid [pk]
+  client_id uuid [not null, ref: > users.id]
+  provider_id uuid [not null, ref: > users.id]
+  last_message_at timestamptz [not null]
+  last_message_preview varchar(200) [not null]
+  last_sender_id uuid [not null, ref: > users.id]
+  client_last_read_at timestamptz
+  provider_last_read_at timestamptz
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (client_id, provider_id) [unique, note: 'RN24']
+  }
+}
+
+Table messages {
+  id uuid [pk]
+  conversation_id uuid [not null, ref: > conversations.id]
+  sender_id uuid [not null, ref: > users.id]
+  body varchar(1000) [not null]
+  created_at timestamptz [not null]
+}

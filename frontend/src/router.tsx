@@ -11,6 +11,9 @@ import { ForgotPasswordPage } from './features/auth/pages/ForgotPasswordPage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { ResetPasswordPage } from './features/auth/pages/ResetPasswordPage'
 import { SignupPage } from './features/auth/pages/SignupPage'
+import { ConversationPage } from './features/chat/pages/ConversationPage'
+import { ConversationsPage } from './features/chat/pages/ConversationsPage'
+import { NewConversationPage } from './features/chat/pages/NewConversationPage'
 import { EditPostPage } from './features/post/pages/EditPostPage'
 import { NewPostPage } from './features/post/pages/NewPostPage'
 import { PostDetailPage } from './features/post/pages/PostDetailPage'
@@ -55,6 +58,8 @@ export const router = createBrowserRouter([
           { path: '/conta/senha', element: <ChangePasswordPage /> },
           { path: '/conta/excluir', element: <DeleteAccountPage /> },
           { path: '/conta/avaliacoes', element: <MyReviewsPage /> },
+          { path: '/mensagens', element: <ConversationsPage /> },
+          { path: '/mensagens/:id', element: <ConversationPage /> },
         ],
       },
     ],
@@ -64,7 +69,10 @@ export const router = createBrowserRouter([
     children: [
       {
         element: <AuthLayout />,
-        children: [{ path: '/p/:slug/avaliar', element: <ReviewPage /> }],
+        children: [
+          { path: '/p/:slug/avaliar', element: <ReviewPage /> },
+          { path: '/mensagens/com/:slug', element: <NewConversationPage /> },
+        ],
       },
     ],
   },
