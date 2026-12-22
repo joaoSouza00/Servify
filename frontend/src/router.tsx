@@ -2,7 +2,9 @@ import { createBrowserRouter } from 'react-router'
 import { AuthLayout } from './components/AuthLayout'
 import { AccountPage } from './features/account/pages/AccountPage'
 import { ChangePasswordPage } from './features/account/pages/ChangePasswordPage'
+import { DeleteAccountPage } from './features/account/pages/DeleteAccountPage'
 import { EditAccountPage } from './features/account/pages/EditAccountPage'
+import { MyReviewsPage } from './features/account/pages/MyReviewsPage'
 import { GuestOnly } from './features/auth/components/GuestOnly'
 import { RequireAuth } from './features/auth/components/RequireAuth'
 import { LoginPage } from './features/auth/pages/LoginPage'
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
           { path: '/conta', element: <AccountPage /> },
           { path: '/conta/dados', element: <EditAccountPage /> },
           { path: '/conta/senha', element: <ChangePasswordPage /> },
+          { path: '/conta/excluir', element: <DeleteAccountPage /> },
+          { path: '/conta/avaliacoes', element: <MyReviewsPage /> },
         ],
       },
     ],

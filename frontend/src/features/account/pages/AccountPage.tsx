@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import briefcaseIcon from '../../../assets/icons/briefcase.svg'
 import imagePlusIcon from '../../../assets/icons/image-plus.svg'
 import lockIcon from '../../../assets/icons/lock.svg'
 import logOutIcon from '../../../assets/icons/log-out.svg'
+import starIcon from '../../../assets/icons/star.svg'
+import trashIcon from '../../../assets/icons/trash.svg'
 import userIcon from '../../../assets/icons/user-field.svg'
 import profileIcon from '../../../assets/icons/user.svg'
 import { BottomNav } from '../../../components/BottomNav'
@@ -62,6 +64,9 @@ export function AccountPage() {
               <MenuRow to="/perfil-profissional" icon={briefcaseIcon} label="Perfil profissional" />
             </>
           )}
+          {!isProvider && (
+            <MenuRow to="/conta/avaliacoes" icon={starIcon} label="Minhas avaliações" />
+          )}
           <MenuRow to="/conta/dados" icon={userIcon} label="Editar dados" />
           <MenuRow to="/conta/senha" icon={lockIcon} label="Alterar senha" />
         </nav>
@@ -77,6 +82,14 @@ export function AccountPage() {
             <span className="text-sm">{signingOut ? 'Saindo…' : 'Sair'}</span>
           </button>
         </div>
+
+        <Link
+          to="/conta/excluir"
+          className="mx-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
+        >
+          <Icon src={trashIcon} size={16} />
+          Excluir conta
+        </Link>
       </div>
       <BottomNav />
     </>
