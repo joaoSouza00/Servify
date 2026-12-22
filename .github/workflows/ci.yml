@@ -48,3 +48,11 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+
+  docker:
+    name: Imagem Docker da API
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Garante que o Dockerfile usado no deploy continua funcionando.
+      - run: docker build -t servify-api backend
