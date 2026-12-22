@@ -1,6 +1,7 @@
 package com.servify.provider;
 
 import com.servify.category.Category;
+import com.servify.user.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -92,6 +93,19 @@ public class ProviderProfile {
         this.avatarUrl = url;
         this.avatarPublicId = publicId;
         this.completed = isComplete();
+    }
+
+    public void anonymize(String placeholderSlug) {
+        this.slug = placeholderSlug;
+        this.professionalName = User.REMOVED_NAME;
+        this.category = null;
+        this.city = null;
+        this.neighborhood = null;
+        this.whatsapp = null;
+        this.bio = null;
+        this.avatarUrl = null;
+        this.avatarPublicId = null;
+        this.completed = false;
     }
 
     /** RN05: foto, categoria, cidade e WhatsApp. */

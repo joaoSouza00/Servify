@@ -4,6 +4,7 @@ import com.servify.account.AccountNotFoundException;
 import com.servify.provider.ProviderNotFoundException;
 import com.servify.provider.ProviderProfile;
 import com.servify.provider.ProviderProfileRepository;
+import com.servify.review.dto.MyReviewResponse;
 import com.servify.review.dto.RatingSummary;
 import com.servify.review.dto.RatingSummary.StarCount;
 import com.servify.review.dto.ReviewRequest;
@@ -59,6 +60,23 @@ public class ReviewService {
         }
         reviewRepository.recalculateRating(provider.getUserId());
         return toResponse(review, client);
+    }
+
+    /** Minha conta: as avaliações que o cliente fez, das mais recentes para as mais antigas. */
+    @Transactional(readOnly = true)
+    public PageResponse<MyReviewResponse> listMine(UUID clientId, int page, int size) {
+        return PageResponse.from(reviewRepository
+                .findByClient(clientId, PageRequests.of(page, size, MAX_PAGE_SIZE))
+                .map(review -> new MyReviewResponse(
+                        review.getId(),
+                        review.getRating(),
+                        review.getComment(),
+                        review.getCreatedAt(),
+                        review.getUpdatedAt(),
+                        new MyReviewResponse.Provider(
+                                review.getProvider().getSlug(),
+                                review.getProvider().getProfessionalName(),
+                                review.getProvider().getAvatarUrl()))));
     }
 
     /** US10 — a avaliação que o cliente logado deixou para este prestador, se houver. */

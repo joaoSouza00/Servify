@@ -192,6 +192,20 @@ public class PostService {
     private record PostUpdate(PostResponse response, List<String> removedPublicIds) {
     }
 
+    /**
+     * Exclusão da conta (RN22): as publicações saem de todas as listagens. Devolve os
+     * identificadores das imagens para o chamador apagar do armazenamento depois do commit.
+     */
+    @Transactional
+    public List<String> deleteAllByProvider(UUID providerId) {
+        List<String> publicIds = new ArrayList<>();
+        for (Post post : postRepository.findByProviderUserIdAndDeletedAtIsNull(providerId)) {
+            post.markDeleted(clock.instant());
+            post.getImages().forEach(image -> publicIds.add(image.getPublicId()));
+        }
+        return publicIds;
+    }
+
     /** RN10 */
     private static void validatePriceRange(CreatePostRequest request) {
         if (request.priceMin() != null && request.priceMax() != null

@@ -3,7 +3,9 @@ package com.servify.account;
 import static com.servify.auth.SessionResponses.withSession;
 
 import com.servify.account.dto.ChangePasswordRequest;
+import com.servify.account.dto.DeleteAccountRequest;
 import com.servify.account.dto.UpdateAccountRequest;
+import com.servify.auth.SessionResponses;
 import com.servify.auth.dto.AuthResponse;
 import com.servify.auth.dto.UserResponse;
 import jakarta.validation.Valid;
@@ -11,6 +13,7 @@ import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,9 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AccountController {
 
     private final AccountService accountService;
+    private final AccountDeletionService deletionService;
 
-    public AccountController(AccountService accountService) {
+    public AccountController(AccountService accountService, AccountDeletionService deletionService) {
         this.accountService = accountService;
+        this.deletionService = deletionService;
     }
 
     @GetMapping
@@ -43,6 +48,14 @@ public class AccountController {
     public ResponseEntity<AuthResponse> changePassword(
             @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody ChangePasswordRequest request) {
         return withSession(ResponseEntity.ok(), accountService.changePassword(userId(jwt), request));
+    }
+
+    /** US14. Pede a senha de novo e encerra a sessão apagando o cookie. */
+    @DeleteMapping
+    public ResponseEntity<Void> delete(
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody DeleteAccountRequest request) {
+        deletionService.delete(userId(jwt), request.password());
+        return SessionResponses.ended();
     }
 
     private static UUID userId(Jwt jwt) {

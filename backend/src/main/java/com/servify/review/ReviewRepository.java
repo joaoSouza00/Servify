@@ -20,6 +20,16 @@ interface ReviewRepository extends JpaRepository<Review, UUID> {
     @EntityGraph(attributePaths = {"client", "provider"})
     Optional<Review> findWithClientById(UUID id);
 
+    /** Só prestadores com conta ativa: o link para o perfil de uma conta excluída daria 404. */
+    @EntityGraph(attributePaths = "provider")
+    @Query("""
+            select r from Review r
+            where r.client.id = :clientId
+              and exists (select u.id from User u where u.id = r.provider.userId and u.deletedAt is null)
+            order by r.createdAt desc, r.id desc
+            """)
+    Page<Review> findByClient(UUID clientId, Pageable pageable);
+
     @EntityGraph(attributePaths = "client")
     Page<Review> findByProviderUserIdOrderByCreatedAtDescIdDesc(UUID providerId, Pageable pageable);
 

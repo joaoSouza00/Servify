@@ -1,17 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useNotice } from './useNotice'
 
-/**
- * Compartilhamento nativo do celular; sem ele, copia o link.
- * `notice` é a mensagem curta exibida no Toast, que some sozinha.
- */
+/** Compartilhamento nativo do celular; sem ele, copia o link e avisa pelo Toast. */
 export function useShare(initialNotice: string | null = null) {
-  const [notice, setNotice] = useState(initialNotice)
-
-  useEffect(() => {
-    if (!notice) return
-    const timer = setTimeout(() => setNotice(null), 2500)
-    return () => clearTimeout(timer)
-  }, [notice])
+  const [notice, setNotice] = useNotice(initialNotice)
 
   async function share(path: string, title: string) {
     const url = `${window.location.origin}${path}`

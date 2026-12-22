@@ -1,5 +1,6 @@
 package com.servify.review;
 
+import com.servify.review.dto.MyReviewResponse;
 import com.servify.review.dto.RatingSummary;
 import com.servify.review.dto.ReviewRequest;
 import com.servify.review.dto.ReviewResponse;
@@ -67,5 +68,13 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         reviewService.delete(UUID.fromString(jwt.getSubject()), id);
+    }
+
+    @GetMapping("/api/me/reviews")
+    public PageResponse<MyReviewResponse> listMine(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return reviewService.listMine(UUID.fromString(jwt.getSubject()), page, size);
     }
 }

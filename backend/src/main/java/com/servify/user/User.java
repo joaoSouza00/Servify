@@ -22,6 +22,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 @NoArgsConstructor(access = AccessLevel.PROTECTED) // exigido pelo JPA
 public class User {
 
+    public static final String REMOVED_NAME = "Usuário removido";
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
@@ -72,4 +74,13 @@ public class User {
     public boolean isProvider() {
         return role == Role.PROVIDER;
     }
+
+    /** RN22: os dados pessoais saem, a linha fica para as avaliações continuarem com autor. */
+    public void anonymize(String placeholderEmail, String unusablePasswordHash, Instant when) {
+        this.name = REMOVED_NAME;
+        this.email = placeholderEmail;
+        this.passwordHash = unusablePasswordHash;
+        this.deletedAt = when;
+    }
+
 }
