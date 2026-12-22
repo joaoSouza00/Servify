@@ -7,6 +7,7 @@ import { formatPriceRange } from '../../../lib/format'
 import { whatsAppLink } from '../../../lib/whatsapp'
 import { RatingSummary } from '../../provider/components/RatingSummary'
 import type { FeedItem } from '../types'
+import { imageUrl } from '../../../lib/imageUrl'
 
 /** Card de publicação do feed (Figma: PostCard). */
 export function FeedCard({ item }: { item: FeedItem }) {
@@ -28,7 +29,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
       <Link to={postUrl} className="flex flex-col gap-3">
         <span className="relative block overflow-hidden rounded-xl bg-slate-100">
           <img
-            src={item.coverUrl}
+            src={imageUrl(item.coverUrl, 'card')}
             alt={item.description}
             loading="lazy"
             className="aspect-[3/2] w-full object-cover"

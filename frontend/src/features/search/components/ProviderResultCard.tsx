@@ -4,6 +4,7 @@ import { Avatar } from '../../../components/ui/Avatar'
 import { Icon } from '../../../components/ui/Icon'
 import { RatingSummary } from '../../provider/components/RatingSummary'
 import type { ProviderResult } from '../types'
+import { imageUrl } from '../../../lib/imageUrl'
 
 /** Card do resultado da busca (tela 03). */
 export function ProviderResultCard({ provider }: { provider: ProviderResult }) {
@@ -35,7 +36,7 @@ export function ProviderResultCard({ provider }: { provider: ProviderResult }) {
       </span>
       {provider.coverUrl && (
         <img
-          src={provider.coverUrl}
+          src={imageUrl(provider.coverUrl, 'thumb')}
           alt=""
           loading="lazy"
           className="size-[88px] shrink-0 rounded-xl bg-slate-100 object-cover"
