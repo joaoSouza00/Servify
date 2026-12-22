@@ -2,6 +2,7 @@ package com.servify.provider;
 
 import com.servify.provider.dto.ProviderProfileRequest;
 import com.servify.provider.dto.ProviderProfileResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.http.MediaType;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 /** US03 — Perfil profissional. Só prestadores (regra no SecurityConfig). */
+@Tag(name = "Perfil profissional")
 @RestController
 @RequestMapping("/api/me/provider-profile")
 public class ProviderProfileController {

@@ -4,6 +4,7 @@ import com.servify.review.dto.MyReviewResponse;
 import com.servify.review.dto.RatingSummary;
 import com.servify.review.dto.ReviewRequest;
 import com.servify.review.dto.ReviewResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import com.servify.shared.web.PageResponse;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Avaliações")
 @RestController
 public class ReviewController {
 
