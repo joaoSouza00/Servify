@@ -58,7 +58,7 @@ Todas as telas implementadas estão em [`docs/design/implementado`](docs/design/
 - **Feed** — trabalhos recentes, com filtro por categoria e rolagem contínua
 - **Avaliações** — nota de 1 a 5 com comentário, uma por cliente e prestador, média e distribuição no perfil
 - **Busca** — por palavra-chave (sem diferenciar acentos), categoria, cidade ou bairro e nota mínima
-- **Contato** — botão do WhatsApp com mensagem pronta
+- **Contato** — botão do WhatsApp com mensagem pronta ou mensagens pela própria plataforma, com contador de não lidas
 
 ## Destaques técnicos
 
@@ -116,10 +116,10 @@ Sprints curtas. Entrega do MVP: **01/01/2027**.
 | 2 | até 16/12 | Portfólio: publicação, perfil público e feed (US05–US08) | ✅ Concluída |
 | 3 | 17/12 – 19/12 | Avaliações e reputação (US09–US11) | ✅ Concluída |
 | 4 | 20/12 – 23/12 | Busca, filtros e contato via WhatsApp (US12–US13) | ✅ Concluída |
-| 5 | 27/12 – 30/12 | Exclusão de conta, redefinição de senha, Swagger e deploy (US14–US15) | ✅ Concluída |
+| 5 | 27/12 – 30/12 | Exclusão de conta, redefinição de senha, mensagens, Swagger e deploy (US14–US16) | ✅ Concluída |
 | Reserva | 31/12 – 01/01 | Ajustes finais e repositório público | 🟡 Em andamento |
 
-**Pós-MVP:** app mobile (React Native/Expo), busca por geolocalização (PostGIS), agendamento, favoritos.
+**Pós-MVP:** mensagens em tempo real (WebSocket) e notificações, app mobile (React Native/Expo), busca por geolocalização (PostGIS), agendamento, favoritos.
 
 ## Como executar
 
@@ -149,7 +149,7 @@ npm run dev                   # http://localhost:5173
 
 ### Dados de demonstração
 
-Com `DEMO_DATA=true` no `.env`, a API cria na primeira vez que sobe 13 prestadores de profissões e cidades diferentes, com publicações e avaliações. Assim dá para testar o feed, a busca e os filtros sem cadastrar nada.
+Com `DEMO_DATA=true` no `.env`, a API cria na primeira vez que sobe 13 prestadores de profissões e cidades diferentes, com publicações, avaliações e algumas conversas. Assim dá para testar o feed, a busca e os filtros sem cadastrar nada.
 
 | Conta | E-mail | Senha |
 |---|---|---|

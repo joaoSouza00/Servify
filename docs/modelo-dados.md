@@ -126,6 +126,19 @@ Restrições de tabela: `UNIQUE (client_id, provider_id)` (RN14) e `CHECK (clien
 | revoked_at / used_at | `timestamptz` | NULL |
 | created_at | `timestamptz` | NOT NULL |
 
+### 3.8 `conversations` e `messages` (US16)
+| Coluna | Tipo | Restrições |
+|---|---|---|
+| conversations.id | `uuid` | PK |
+| client_id / provider_id | `uuid` | NOT NULL, FK → `users(id)`, UNIQUE juntos (RN24) |
+| last_message_at, last_message_preview, last_sender_id | `timestamptz`, `varchar(200)`, `uuid` | NOT NULL — cópia da última mensagem, para a lista não consultar `messages` |
+| client_last_read_at / provider_last_read_at | `timestamptz` | NULL — base do contador de não lidas (RN26) |
+| messages.id | `uuid` | PK |
+| conversation_id | `uuid` | NOT NULL, FK → `conversations(id)` |
+| sender_id | `uuid` | NOT NULL, FK → `users(id)` |
+| body | `varchar(1000)` | NOT NULL (RN25) |
+| created_at | `timestamptz` | NOT NULL |
+
 ---
 
 ## 4. Índices
@@ -139,6 +152,8 @@ Restrições de tabela: `UNIQUE (client_id, provider_id)` (RN14) e `CHECK (clien
 | `provider_profiles (rating_avg DESC, rating_count DESC) WHERE completed` | Ordenação da busca (RN20) |
 | GIN `pg_trgm` em `f_unaccent(lower(professional_name))`, `f_unaccent(lower(coalesce(bio, '')))` e `f_unaccent(lower(posts.description)) WHERE deleted_at IS NULL` (V8) | Busca por palavra-chave sem acento e sem diferenciar maiúsculas (RN19). As expressões são as mesmas da consulta, senão o índice não é usado. |
 | `refresh_tokens (user_id)` | Logout de todas as sessões |
+| `conversations (client_id, last_message_at DESC)` e `(provider_id, last_message_at DESC)` | Lista de conversas de cada lado (US16) |
+| `messages (conversation_id, created_at DESC)` | Mensagens de uma conversa, paginadas pela data |
 
 > `unaccent()` não é `IMMUTABLE` e por isso não pode ser usada direto em índice. A migration cria um wrapper `f_unaccent()` imutável — detalhe clássico que vale citar em entrevista.
 
@@ -176,5 +191,6 @@ Antes de gravar a avaliação, o serviço trava a linha do prestador (`SELECT ..
 | `V7__create_reviews.sql` | `reviews` + índices | 3 |
 | `V8__create_search_indexes.sql` | Índices GIN de busca textual | 4 |
 | `V9__expand_categories.sql` | 107 profissões, sinônimos e destaques | 5 |
+| `V10__create_conversations.sql` | `conversations`, `messages` + índices | 5 |
 
 Cada tabela nasce na sprint em que é usada — não se cria schema "adiantado".
