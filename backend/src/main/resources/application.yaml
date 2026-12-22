@@ -5,7 +5,8 @@ spring:
   config:
     import: optional:file:../.env[.properties]
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:servify}
+    # Em produção, DB_URL traz a URL completa (ex.: Neon com ?sslmode=require).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:servify}}
     username: ${DB_USER:servify}
     password: ${DB_PASSWORD}
   jpa:
@@ -51,6 +52,9 @@ springdoc:
     tags-sorter: alpha
 
 server:
+  port: ${PORT:8080}
+  # A API roda atrás do proxy do Render (HTTPS) e do rewrite da Vercel.
+  forward-headers-strategy: framework
   error:
     include-message: never
     include-stacktrace: never
