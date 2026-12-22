@@ -24,6 +24,7 @@ interface SearchRepository extends Repository<ProviderProfile, UUID> {
                    OR f_unaccent(lower(p.professional_name)) LIKE f_unaccent(:pattern) ESCAPE '\\'
                    OR f_unaccent(lower(coalesce(p.bio, ''))) LIKE f_unaccent(:pattern) ESCAPE '\\'
                    OR f_unaccent(lower(c.name)) LIKE f_unaccent(:pattern) ESCAPE '\\'
+                   OR f_unaccent(lower(c.keywords)) LIKE f_unaccent(:pattern) ESCAPE '\\'
                    OR EXISTS (SELECT 1 FROM posts po
                               WHERE po.provider_id = p.user_id AND po.deleted_at IS NULL
                                 AND f_unaccent(lower(po.description)) LIKE f_unaccent(:pattern) ESCAPE '\\'))
