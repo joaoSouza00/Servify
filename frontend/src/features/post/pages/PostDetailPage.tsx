@@ -5,6 +5,7 @@ import shareIcon from '../../../assets/icons/share.svg'
 import tagIcon from '../../../assets/icons/tag.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { PublicHeader } from '../../../components/PublicHeader'
+import { BackLink } from '../../../components/ui/BackLink'
 import { StatusMessage } from '../../../components/StatusMessage'
 import { Avatar } from '../../../components/ui/Avatar'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
@@ -113,6 +114,7 @@ function PostContent({ post }: { post: Post }) {
   return (
     <>
       <main className="mx-auto w-full max-w-[1200px] flex-1 pb-28 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8 lg:px-6 lg:py-10">
+        <BackLink onClick={goBack} className="-mb-4 lg:col-span-2" />
         <ImageCarousel
           images={post.images}
           alt={post.description}

@@ -6,6 +6,7 @@ import shareIcon from '../../../assets/icons/share.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { BottomNav } from '../../../components/BottomNav'
 import { PublicHeader } from '../../../components/PublicHeader'
+import { BackLink } from '../../../components/ui/BackLink'
 import { StatusMessage } from '../../../components/StatusMessage'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Icon } from '../../../components/ui/Icon'
@@ -153,6 +154,7 @@ function ProfileContent({ slug, profile, initialPortfolio }: ProfileContentProps
   return (
     <>
       <main className="mx-auto w-full max-w-[1200px] flex-1 pb-28 lg:grid lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:px-6 lg:py-10">
+        <BackLink onClick={goBack} className="-mb-4 lg:col-span-2" />
         <aside className="lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white lg:p-6">
           <ProfileCover
             imageUrl={coverUrl}
