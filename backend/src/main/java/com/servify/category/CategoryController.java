@@ -17,13 +17,13 @@ public class CategoryController {
         this.categoryRepository = categoryRepository;
     }
 
-    public record CategoryResponse(Short id, String name, String slug) {
+    public record CategoryResponse(Short id, String name, String slug, String keywords, boolean featured) {
     }
 
     @GetMapping
     public List<CategoryResponse> list() {
         return categoryRepository.findAllByOrderByNameAsc().stream()
-                .map(c -> new CategoryResponse(c.getId(), c.getName(), c.getSlug()))
+                .map(c -> new CategoryResponse(c.getId(), c.getName(), c.getSlug(), c.getKeywords(), c.isFeatured()))
                 .toList();
     }
 }
