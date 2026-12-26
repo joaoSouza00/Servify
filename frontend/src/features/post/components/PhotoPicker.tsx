@@ -1,85 +1,169 @@
-import { useId } from 'react'
+import { useState, type ReactNode } from 'react'
 import imagePlusIcon from '../../../assets/icons/image-plus.svg'
-import xIcon from '../../../assets/icons/x.svg'
+import trashIcon from '../../../assets/icons/trash.svg'
 import { Icon } from '../../../components/ui/Icon'
 import { ACCEPTED_IMAGE_TYPES } from '../../../lib/images'
-
-/** Foto nova (com `file`) ou já salva na publicação (sem `file`; o id é o da imagem no backend). */
-export type Photo = {
-  id: string
-  preview: string
-  file?: File
-}
+import type { Photo } from '../photos'
 
 type PhotoPickerProps = {
   photos: Photo[]
   max: number
   error?: string
   onAdd: (files: File[]) => void
+  onReplace: (id: string, file: File) => void
   onRemove: (id: string) => void
+  onMakeCover: (id: string) => void
 }
 
-/** Fotos do serviço (Figma: Photos). A primeira é a capa (RN08). */
-export function PhotoPicker({ photos, max, error, onAdd, onRemove }: PhotoPickerProps) {
-  const inputId = useId()
+const pill =
+  'flex h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-slate-900 shadow-sm hover:bg-slate-50'
+
+/** Fotos no mesmo lugar e tamanho em que aparecem na publicação. A primeira é a capa (RN08). */
+export function PhotoPicker({
+  photos,
+  max,
+  error,
+  onAdd,
+  onReplace,
+  onRemove,
+  onMakeCover,
+}: PhotoPickerProps) {
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const index = Math.min(currentIndex, Math.max(photos.length - 1, 0))
+  const current = photos[index]
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-between text-xs">
-        <span className="font-medium text-slate-900">Fotos do serviço</span>
-        <span className="text-slate-500">
-          {photos.length}/{max}
-        </span>
-      </div>
-
-      <div className="flex flex-wrap gap-2">
-        {photos.map((photo, index) => (
-          <div key={photo.id} className="relative size-[100px] overflow-hidden rounded-xl">
-            <img src={photo.preview} alt={`Foto ${index + 1}`} className="size-full object-cover" />
-            <button
-              type="button"
-              onClick={() => onRemove(photo.id)}
-              aria-label={`Remover foto ${index + 1}`}
-              className="absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full bg-white text-slate-700 shadow-sm hover:bg-slate-100"
-            >
-              <Icon src={xIcon} size={14} />
-            </button>
+    <section aria-label="Fotos do serviço">
+      <div
+        className={`relative h-[360px] overflow-hidden bg-slate-100 lg:aspect-square lg:h-auto lg:rounded-2xl ${
+          error ? 'ring-2 ring-red-600 ring-inset' : ''
+        }`}
+      >
+        {current ? (
+          <>
+            <img
+              src={current.preview}
+              alt={`Foto ${index + 1} de ${photos.length}`}
+              className="size-full object-cover"
+            />
             {index === 0 && (
-              <span className="bg-brand-700 absolute bottom-1.5 left-1.5 rounded-full px-2 py-0.5 text-xs font-medium text-white">
+              <span className="bg-brand-700 absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-medium text-white">
                 Capa
               </span>
             )}
-          </div>
-        ))}
-
-        {photos.length < max && (
-          <label
-            htmlFor={inputId}
-            className="border-brand-700 bg-brand-50 text-brand-700 hover:bg-brand-100 has-focus-visible:outline-brand-700 flex size-[100px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-dashed has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            <span className="absolute top-4 right-4 rounded-full bg-slate-900/70 px-2.5 py-1 text-xs font-medium text-white">
+              {index + 1}/{photos.length}
+            </span>
+            <div className="absolute inset-x-3 bottom-3 flex flex-wrap justify-center gap-2">
+              <FileButton
+                className={pill}
+                onFiles={([file]) => {
+                  if (file) onReplace(current.id, file)
+                }}
+              >
+                <Icon src={imagePlusIcon} size={18} />
+                Trocar
+              </FileButton>
+              {index > 0 && (
+                <button
+                  type="button"
+                  className={pill}
+                  onClick={() => {
+                    onMakeCover(current.id)
+                    setCurrentIndex(0)
+                  }}
+                >
+                  Usar como capa
+                </button>
+              )}
+              <button
+                type="button"
+                className={`${pill} text-red-600`}
+                onClick={() => {
+                  onRemove(current.id)
+                  setCurrentIndex(Math.max(index - 1, 0))
+                }}
+              >
+                <Icon src={trashIcon} size={18} />
+                Remover
+              </button>
+            </div>
+          </>
+        ) : (
+          <FileButton
+            multiple
+            onFiles={onAdd}
+            className="text-brand-700 hover:bg-brand-50 size-full flex-col items-center justify-center gap-2"
           >
-            <Icon src={imagePlusIcon} size={24} />
-            <span className="text-xs font-medium">Adicionar</span>
-            <input
-              id={inputId}
-              type="file"
-              accept={ACCEPTED_IMAGE_TYPES.join(',')}
-              multiple
-              className="sr-only"
-              onChange={(event) => {
-                onAdd(Array.from(event.target.files ?? []))
-                event.target.value = ''
-              }}
-            />
-          </label>
+            <Icon src={imagePlusIcon} size={40} />
+            <span className="text-base font-semibold">Adicionar fotos do serviço</span>
+            <span className="text-xs text-slate-500">Até {max} fotos. A primeira é a capa.</span>
+          </FileButton>
         )}
       </div>
 
+      {photos.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto px-5 pt-3 pb-1 lg:px-1">
+          {photos.map((photo, i) => (
+            <button
+              key={photo.id}
+              type="button"
+              aria-label={`Ver foto ${i + 1}`}
+              aria-current={i === index}
+              onClick={() => setCurrentIndex(i)}
+              className={`size-16 shrink-0 overflow-hidden rounded-xl border-2 ${
+                i === index ? 'border-brand-700' : 'border-transparent'
+              }`}
+            >
+              <img src={photo.preview} alt="" className="size-full object-cover" />
+            </button>
+          ))}
+          {photos.length < max && (
+            <FileButton
+              multiple
+              onFiles={onAdd}
+              className="border-brand-700 bg-brand-50 text-brand-700 hover:bg-brand-100 size-16 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-dashed"
+            >
+              <Icon src={imagePlusIcon} size={22} />
+              <span className="sr-only">Adicionar fotos</span>
+            </FileButton>
+          )}
+        </div>
+      )}
+
       <p
-        className={`text-xs ${error ? 'text-red-600' : 'text-slate-500'}`}
         role={error ? 'alert' : undefined}
+        className={`px-5 pt-2 text-xs lg:px-1 ${error ? 'text-red-600' : 'text-slate-500'}`}
       >
-        {error ?? 'Até 5 fotos (JPG, PNG ou WEBP, até 5 MB cada). A primeira é a capa.'}
+        {error ?? 'JPG, PNG ou WEBP, até 5 MB cada.'}
       </p>
-    </div>
+    </section>
+  )
+}
+
+type FileButtonProps = {
+  className: string
+  multiple?: boolean
+  onFiles: (files: File[]) => void
+  children: ReactNode
+}
+
+function FileButton({ className, multiple = false, onFiles, children }: FileButtonProps) {
+  return (
+    <label
+      className={`has-focus-visible:outline-brand-700 flex cursor-pointer has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 ${className}`}
+    >
+      {children}
+      <input
+        type="file"
+        accept={ACCEPTED_IMAGE_TYPES.join(',')}
+        multiple={multiple}
+        className="sr-only"
+        onChange={(event) => {
+          onFiles(Array.from(event.target.files ?? []))
+          event.target.value = ''
+        }}
+      />
+    </label>
   )
 }

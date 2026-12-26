@@ -4,13 +4,13 @@ import trashIcon from '../../../assets/icons/trash.svg'
 import { Alert } from '../../../components/ui/Alert'
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog'
 import { Icon } from '../../../components/ui/Icon'
-import { TopBar } from '../../../components/ui/TopBar'
 import { errorMessage } from '../../../lib/api'
 import { formatPriceInput } from '../../../lib/format'
 import { useAuth } from '../../auth/AuthContext'
 import { getCategories } from '../../provider/api'
 import type { Category } from '../../provider/types'
 import { getPost, updatePost } from '../api'
+import { PostEditorLayout } from '../components/PostEditorLayout'
 import { PostForm } from '../components/PostForm'
 import type { Post } from '../types'
 import { useDeletePost } from '../useDeletePost'
@@ -45,24 +45,30 @@ export function EditPostPage() {
   const isOwner = post !== null && session?.user.id === post.provider.id
 
   return (
-    <>
-      <TopBar title="Editar publicação" />
-
+    <PostEditorLayout title="Editar publicação">
       {loadError && (
-        <div className="px-6 pt-4">
+        <div className="mx-auto w-full max-w-[1200px] px-6 pt-4">
           <Alert tone="error">{loadError}</Alert>
         </div>
       )}
-      {!post && !loadError && <p className="px-6 pt-4 text-sm text-slate-500">Carregando…</p>}
+      {!post && !loadError && (
+        <p className="mx-auto w-full max-w-[1200px] px-6 pt-4 text-sm text-slate-500">
+          Carregando…
+        </p>
+      )}
 
       {post && !isOwner && (
-        <div className="px-6 pt-4">
+        <div className="mx-auto w-full max-w-[1200px] px-6 pt-4">
           <Alert tone="error">Você só pode editar as suas publicações.</Alert>
         </div>
       )}
 
       {post && categories && isOwner && (
         <PostForm
+          author={{
+            name: post.provider.professionalName,
+            avatarUrl: post.provider.avatarUrl,
+          }}
           categories={categories}
           defaultValues={{
             description: post.description,
@@ -72,7 +78,7 @@ export function EditPostPage() {
           }}
           initialPhotos={post.images.map((image) => ({
             id: image.id,
-            preview: imageUrl(image.url, 'thumb'),
+            preview: imageUrl(image.url, 'full'),
           }))}
           submitLabel="Salvar alterações"
           submittingLabel="Salvando…"
@@ -97,6 +103,6 @@ export function EditPostPage() {
       )}
 
       <ConfirmDialog {...deletion.dialog} />
-    </>
+    </PostEditorLayout>
   )
 }

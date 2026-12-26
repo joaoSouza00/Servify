@@ -202,6 +202,7 @@ Estimativa em story points (Fibonacci). Critérios de aceite no formato Dado / Q
 
 - Dado que envio de 1 a 5 imagens válidas e descrição válida, então a publicação é criada e aparece no meu perfil, com as imagens na ordem que defini. (RN08, RN09)
 - Dado que envio mais de 5 imagens, então recebo erro 400. (RN08)
+- A tela de publicar e de editar mostra a publicação como ela vai aparecer; posso trocar, remover e escolher a foto de capa ali mesmo.
 - Dada uma imagem acima de 5 MB ou em formato inválido, então recebo erro 400. (RN08)
 - Dado preço mínimo maior que o máximo, então recebo erro 400. (RN10)
 - Dado um usuário do tipo Cliente, quando tenta publicar, então recebe 403. (RN07)

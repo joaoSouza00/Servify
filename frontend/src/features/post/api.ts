@@ -1,5 +1,5 @@
 import { apiGet, type AuthorizedRequest } from '../../lib/api'
-import type { Photo } from './components/PhotoPicker'
+import type { Photo } from './photos'
 import type { PostData } from './schemas'
 import type { Post } from './types'
 

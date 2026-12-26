@@ -83,11 +83,11 @@ export const router = createBrowserRouter([
         element: <AuthLayout />,
         children: [
           { path: '/perfil-profissional', element: <ProviderProfilePage /> },
-          { path: '/publicar', element: <NewPostPage /> },
           { path: '/meu-perfil', element: <MyPublicProfilePage /> },
-          { path: '/publicacao/:id/editar', element: <EditPostPage /> },
         ],
       },
+      { path: '/publicar', element: <NewPostPage /> },
+      { path: '/publicacao/:id/editar', element: <EditPostPage /> },
     ],
   },
   { path: '*', element: <NotFoundPage /> },
