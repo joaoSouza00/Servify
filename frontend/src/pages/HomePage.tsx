@@ -20,6 +20,8 @@ import type { Category } from '../features/provider/types'
 import { errorMessage } from '../lib/api'
 import { useShare } from '../lib/useShare'
 
+const FEED_GRID = 'mt-4 grid gap-4 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6'
+
 /** Tela 01 · Feed (US07). */
 export function HomePage() {
   const { status } = useAuth()
@@ -96,17 +98,34 @@ export function HomePage() {
             <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
           </div>
         )}
-        <FeedList
-          key={`${categoryId}:${city}`}
-          categoryId={categoryId}
-          city={city}
-          onShare={share}
-        />
+        {status === 'loading' ? (
+          <FeedLoading />
+        ) : (
+          <FeedList
+            key={`${status}:${categoryId}:${city}`}
+            categoryId={categoryId}
+            city={city}
+            onShare={share}
+          />
+        )}
       </main>
 
       <Toast message={notice} />
       <BottomNav />
     </div>
+  )
+}
+
+/** Espera a sessão antes de pedir o feed, para já saber o que a pessoa curtiu. */
+function FeedLoading() {
+  return (
+    <ul className={FEED_GRID}>
+      {[0, 1, 2].map((i) => (
+        <li key={i}>
+          <FeedCardSkeleton />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -124,6 +143,7 @@ type FeedListProps = {
 }
 
 function FeedList({ categoryId, city, onShare }: FeedListProps) {
+  const { session, request } = useAuth()
   const [state, setState] = useState<FeedState>({
     items: [],
     nextPage: 0,
@@ -138,7 +158,7 @@ function FeedList({ categoryId, city, onShare }: FeedListProps) {
     loading.current = true
     setState((s) => ({ ...s, status: 'loading', error: null }))
     try {
-      const result = await getFeed(page, categoryId, city)
+      const result = await getFeed(page, categoryId, city, session ? request : null)
       setState((s) => ({
         items: page === 0 ? result.content : [...s.items, ...result.content],
         nextPage: result.last ? null : result.page + 1,
@@ -195,7 +215,7 @@ function FeedList({ categoryId, city, onShare }: FeedListProps) {
 
   return (
     <>
-      <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6">
+      <ul className={FEED_GRID}>
         {state.items.map((item) => (
           <li key={item.id}>
             <FeedCard item={item} onShare={onShare} />

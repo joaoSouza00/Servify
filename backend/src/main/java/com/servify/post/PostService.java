@@ -145,6 +145,14 @@ public class PostService {
                 .orElseThrow(PostNotFoundException::new);
     }
 
+    /** Lança 404 quando a publicação ou a conta do prestador foi excluída. */
+    @Transactional(readOnly = true)
+    public void requireVisible(UUID postId) {
+        if (postRepository.findVisibleById(postId).isEmpty()) {
+            throw new PostNotFoundException();
+        }
+    }
+
     @Transactional(readOnly = true)
     public List<PostResponse> listByProvider(UUID providerId) {
         return postRepository.findByProviderUserIdAndDeletedAtIsNullOrderByCreatedAtDesc(providerId).stream()

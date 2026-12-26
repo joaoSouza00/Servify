@@ -161,3 +161,14 @@ Table messages {
   body varchar(1000) [not null]
   created_at timestamptz [not null]
 }
+
+Table post_likes {
+  post_id uuid [not null, ref: > posts.id]
+  user_id uuid [not null, ref: > users.id]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (post_id, user_id) [pk, note: 'Uma curtida por pessoa (RN28)']
+    user_id
+  }
+}

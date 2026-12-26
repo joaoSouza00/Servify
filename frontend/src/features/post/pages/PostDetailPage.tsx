@@ -18,6 +18,7 @@ import { useGoBack } from '../../../lib/useGoBack'
 import { useShare } from '../../../lib/useShare'
 import { whatsAppLink } from '../../../lib/whatsapp'
 import { useAuth } from '../../auth/AuthContext'
+import { PostLikes } from '../../like/components/PostLikes'
 import { RatingSummary } from '../../provider/components/RatingSummary'
 import { getPost } from '../api'
 import { ImageCarousel } from '../components/ImageCarousel'
@@ -159,7 +160,9 @@ function PostContent({ post }: { post: Post }) {
             </Link>
           </div>
 
-          <p className="mt-4 text-[15px] leading-6 whitespace-pre-line text-slate-700">
+          <PostLikes postId={post.id} />
+
+          <p className="mt-1 text-[15px] leading-6 whitespace-pre-line text-slate-700">
             {post.description}
           </p>
 

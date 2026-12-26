@@ -37,7 +37,7 @@ public class SecurityConfig {
                         // Vem antes da regra pública de /api/providers/**: precisa do usuário logado.
                         .requestMatchers(HttpMethod.GET, "/api/providers/*/reviews/mine").hasRole("CLIENT")
                         .requestMatchers(HttpMethod.GET,
-                                "/api/categories", "/api/feed", "/api/feed/cities", "/api/posts/*",
+                                "/api/categories", "/api/feed", "/api/feed/cities", "/api/posts/*", "/api/posts/*/like",
                                 "/api/providers/**", "/uploads/**").permitAll()
                         // RN13: só clientes avaliam.
                         .requestMatchers(HttpMethod.POST, "/api/providers/*/reviews").hasRole("CLIENT")

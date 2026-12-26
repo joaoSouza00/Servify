@@ -1,6 +1,7 @@
 package com.servify.account;
 
 import com.servify.auth.token.TokenService;
+import com.servify.like.PostLikeService;
 import com.servify.post.PostService;
 import com.servify.provider.ProviderProfileRepository;
 import com.servify.shared.exception.InvalidFieldException;
@@ -31,6 +32,7 @@ public class AccountDeletionService {
     private final UserRepository userRepository;
     private final ProviderProfileRepository profileRepository;
     private final PostService postService;
+    private final PostLikeService likeService;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
     private final ImageStorage imageStorage;
@@ -41,6 +43,7 @@ public class AccountDeletionService {
             UserRepository userRepository,
             ProviderProfileRepository profileRepository,
             PostService postService,
+            PostLikeService likeService,
             TokenService tokenService,
             PasswordEncoder passwordEncoder,
             ImageStorage imageStorage,
@@ -49,6 +52,7 @@ public class AccountDeletionService {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.postService = postService;
+        this.likeService = likeService;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
         this.imageStorage = imageStorage;
@@ -71,6 +75,8 @@ public class AccountDeletionService {
                 }
                 profile.anonymize("removido-" + userId);
             });
+
+            likeService.deleteAllByUser(userId);
 
             // Senha aleatória com hash: ninguém consegue entrar mais nesta conta.
             user.anonymize(

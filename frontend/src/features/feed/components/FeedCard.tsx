@@ -6,6 +6,7 @@ import { Avatar } from '../../../components/ui/Avatar'
 import { Icon } from '../../../components/ui/Icon'
 import { formatPriceRange } from '../../../lib/format'
 import { whatsAppLink } from '../../../lib/whatsapp'
+import { LikeButton } from '../../like/components/LikeButton'
 import { RatingSummary } from '../../provider/components/RatingSummary'
 import type { FeedItem } from '../types'
 import { imageUrl } from '../../../lib/imageUrl'
@@ -49,6 +50,10 @@ export function FeedCard({ item, onShare }: FeedCardProps) {
       </Link>
 
       <div className="-my-1 flex items-center gap-1">
+        <LikeButton
+          postId={item.id}
+          initial={{ count: item.likeCount, likedByMe: item.likedByMe }}
+        />
         <button
           type="button"
           onClick={() => onShare(postUrl, `${provider.professionalName} no Servify`)}

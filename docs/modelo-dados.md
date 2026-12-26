@@ -139,6 +139,15 @@ Restrições de tabela: `UNIQUE (client_id, provider_id)` (RN14) e `CHECK (clien
 | body | `varchar(1000)` | NOT NULL (RN25) |
 | created_at | `timestamptz` | NOT NULL |
 
+### 3.9 `post_likes` (US18)
+| Coluna | Tipo | Restrições |
+|---|---|---|
+| post_id | `uuid` | PK, FK → `posts(id)` ON DELETE CASCADE |
+| user_id | `uuid` | PK, FK → `users(id)` |
+| created_at | `timestamptz` | NOT NULL, DEFAULT `now()` |
+
+A chave primária composta garante uma curtida por pessoa (RN28) e já serve de índice para contar por publicação.
+
 ---
 
 ## 4. Índices
@@ -154,6 +163,7 @@ Restrições de tabela: `UNIQUE (client_id, provider_id)` (RN14) e `CHECK (clien
 | `refresh_tokens (user_id)` | Logout de todas as sessões |
 | `conversations (client_id, last_message_at DESC)` e `(provider_id, last_message_at DESC)` | Lista de conversas de cada lado (US16) |
 | `messages (conversation_id, created_at DESC)` | Mensagens de uma conversa, paginadas pela data |
+| `post_likes (user_id)` | Remoção das curtidas ao excluir a conta (RN22) |
 
 > `unaccent()` não é `IMMUTABLE` e por isso não pode ser usada direto em índice. A migration cria um wrapper `f_unaccent()` imutável — detalhe clássico que vale citar em entrevista.
 
@@ -192,5 +202,6 @@ Antes de gravar a avaliação, o serviço trava a linha do prestador (`SELECT ..
 | `V8__create_search_indexes.sql` | Índices GIN de busca textual | 4 |
 | `V9__expand_categories.sql` | 107 profissões, sinônimos e destaques | 5 |
 | `V10__create_conversations.sql` | `conversations`, `messages` + índices | 5 |
+| `V11__create_post_likes.sql` | `post_likes` + índice | 5 |
 
 Cada tabela nasce na sprint em que é usada — não se cria schema "adiantado".

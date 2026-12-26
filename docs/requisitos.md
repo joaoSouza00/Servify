@@ -52,6 +52,7 @@ Agendamento, pagamentos, chat em tempo real (o MVP tem mensagens com atualizaç�
 | RF13 | O sistema deve exibir um feed paginado de publicações, das mais recentes para as mais antigas. | Must |
 | RF14 | O sistema deve exibir o detalhe de uma publicação. | Must |
 | RF23 | O feed deve poder ser filtrado por cidade, e a última escolha deve ser lembrada no dispositivo. | Should |
+| RF24 | O usuário autenticado deve poder curtir e descurtir publicações, e todos devem ver o total de curtidas. | Should |
 
 ### Avaliações
 | ID | Requisito | Prioridade |
@@ -121,6 +122,7 @@ Agendamento, pagamentos, chat em tempo real (o MVP tem mensagens com atualizaç�
 | RN11 | Apenas o autor pode editar ou excluir uma publicação. |
 | RN12 | A exclusão de publicação é lógica (soft delete): ela some das listagens, mas permanece no banco para auditoria. |
 | RN27 | O filtro de cidade do feed compara só a cidade do prestador (não o bairro), sem diferenciar maiúsculas nem acentos. O seletor lista apenas cidades com publicações visíveis. |
+| RN28 | Cada pessoa curte uma publicação no máximo uma vez (garantido pela chave primária). Visitantes só veem o total. Ao excluir a conta, as curtidas dela são removidas. |
 
 ### Avaliações
 | ID | Regra |
@@ -287,6 +289,12 @@ Estimativa em story points (Fibonacci). Critérios de aceite no formato Dado / Q
 - Dado que escolho uma cidade, então o feed mostra apenas prestadores dela, junto com o filtro de profissão. (RN27)
 - No card do feed posso compartilhar a publicação sem abri-la.
 - Dado que volto ao app, então a última cidade escolhida continua selecionada.
+
+**US18 — Curtir publicação** · RF24 · 3 pts
+> Como usuário, quero curtir trabalhos, para mostrar que gostei.
+
+- Dado que curto duas vezes, então conta uma curtida só. (RN28)
+- Dado um visitante, quando toca em curtir, então vai para o login e volta para a mesma tela.
 
 ---
 

@@ -14,6 +14,8 @@ public record FeedItem(
         String coverUrl,
         long imageCount,
         Instant createdAt,
+        long likeCount,
+        boolean likedByMe,
         Provider provider) {
 
     public record Provider(
