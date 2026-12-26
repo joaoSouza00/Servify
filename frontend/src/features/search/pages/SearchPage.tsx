@@ -36,6 +36,7 @@ export function SearchPage() {
   const [text, setText] = useState(filters.q)
   const [categories, setCategories] = useState<Category[]>([])
   const [sheetOpen, setSheetOpen] = useState(false)
+  const lastQuery = useRef(filters.q)
 
   useEffect(() => {
     let active = true
@@ -49,13 +50,22 @@ export function SearchPage() {
     }
   }, [])
 
+  // A busca do cabeçalho e o botão voltar mudam só a URL; o campo precisa acompanhar.
+  useEffect(() => {
+    if (filters.q === lastQuery.current) return
+    lastQuery.current = filters.q
+    setText(filters.q)
+  }, [filters.q])
+
   function apply(next: SearchFilters) {
+    lastQuery.current = next.q.trim()
     setParams(filtersToParams(next), { replace: true })
   }
 
   // Busca enquanto a pessoa digita, mas só depois que ela para por um instante.
   useEffect(() => {
     const timer = setTimeout(() => {
+      lastQuery.current = text.trim()
       setParams(
         (previous) => {
           const current = filtersFromParams(previous)
