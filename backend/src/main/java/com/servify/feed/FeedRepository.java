@@ -1,6 +1,7 @@
 package com.servify.feed;
 
 import com.servify.post.Post;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +24,7 @@ interface FeedRepository extends Repository<Post, UUID> {
               and p.deletedAt is null
               and pp.completed = true
               and (:categoryId is null or c.id = :categoryId)
+              and (:city = '' or function('f_unaccent', lower(pp.city)) = function('f_unaccent', lower(:city)))
               and exists (select u.id from User u where u.id = pp.userId and u.deletedAt is null)
             order by p.createdAt desc, p.id desc
             """,
@@ -33,7 +35,21 @@ interface FeedRepository extends Repository<Post, UUID> {
             where p.deletedAt is null
               and pp.completed = true
               and (:categoryId is null or p.category.id = :categoryId)
+              and (:city = '' or function('f_unaccent', lower(pp.city)) = function('f_unaccent', lower(:city)))
               and exists (select u.id from User u where u.id = pp.userId and u.deletedAt is null)
             """)
-    Page<FeedRow> findFeed(Short categoryId, Pageable pageable);
+    Page<FeedRow> findFeed(Short categoryId, String city, Pageable pageable);
+
+    /** RN27: cidades com publicações no feed; grafias que só mudam em acento ou maiúscula contam como uma. */
+    @Query("""
+            select min(pp.city)
+            from Post p
+            join p.provider pp
+            where p.deletedAt is null
+              and pp.completed = true
+              and exists (select u.id from User u where u.id = pp.userId and u.deletedAt is null)
+            group by function('f_unaccent', lower(pp.city))
+            order by function('f_unaccent', lower(pp.city))
+            """)
+    List<String> findCities();
 }
