@@ -20,7 +20,7 @@ import type { Category } from '../features/provider/types'
 import { errorMessage } from '../lib/api'
 import { useShare } from '../lib/useShare'
 
-const FEED_GRID = 'mt-4 grid gap-4 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6'
+const FEED_GRID = 'mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6'
 
 /** Tela 01 · Feed (US07). */
 export function HomePage() {
@@ -90,7 +90,9 @@ export function HomePage() {
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-4 pb-28 lg:px-6 lg:pt-8 lg:pb-12">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-lg font-semibold text-slate-900 lg:text-2xl">Trabalhos recentes</h1>
+          <h1 className="shrink-0 text-lg font-semibold text-slate-900 lg:text-2xl">
+            Trabalhos recentes
+          </h1>
           {cities.length > 0 && <CitySelect cities={cities} value={city} onChange={changeCity} />}
         </div>
         {categories.length > 0 && (
