@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import shareIcon from '../../../assets/icons/share.svg'
 import tagIcon from '../../../assets/icons/tag.svg'
 import whatsappIcon from '../../../assets/icons/whatsapp.svg'
 import { Avatar } from '../../../components/ui/Avatar'
@@ -9,8 +10,13 @@ import { RatingSummary } from '../../provider/components/RatingSummary'
 import type { FeedItem } from '../types'
 import { imageUrl } from '../../../lib/imageUrl'
 
+type FeedCardProps = {
+  item: FeedItem
+  onShare: (path: string, title: string) => void
+}
+
 /** Card de publicação do feed (Figma: PostCard). */
-export function FeedCard({ item }: { item: FeedItem }) {
+export function FeedCard({ item, onShare }: FeedCardProps) {
   const { provider } = item
   const postUrl = `/publicacao/${item.id}`
 
@@ -26,7 +32,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
         </span>
       </Link>
 
-      <Link to={postUrl} className="flex flex-col gap-3">
+      <Link to={postUrl} className="block">
         <span className="relative block overflow-hidden rounded-xl bg-slate-100">
           <img
             src={imageUrl(item.coverUrl, 'card')}
@@ -40,7 +46,21 @@ export function FeedCard({ item }: { item: FeedItem }) {
             </span>
           )}
         </span>
-        <span className="line-clamp-3 text-sm leading-5 text-slate-700">{item.description}</span>
+      </Link>
+
+      <div className="-my-1 flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => onShare(postUrl, `${provider.professionalName} no Servify`)}
+          aria-label={`Compartilhar publicação de ${provider.professionalName}`}
+          className="focus-visible:outline-brand-700 ml-auto flex size-10 items-center justify-center rounded-full text-slate-700 hover:bg-slate-100 focus-visible:outline-2"
+        >
+          <Icon src={shareIcon} size={20} />
+        </button>
+      </div>
+
+      <Link to={postUrl} className="line-clamp-3 text-sm leading-5 text-slate-700">
+        {item.description}
       </Link>
 
       <div className="mt-auto flex items-center justify-between gap-3">

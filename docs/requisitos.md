@@ -285,6 +285,7 @@ Estimativa em story points (Fibonacci). Critérios de aceite no formato Dado / Q
 > Como visitante, quero ver só os trabalhos da minha cidade, para encontrar quem pode me atender.
 
 - Dado que escolho uma cidade, então o feed mostra apenas prestadores dela, junto com o filtro de profissão. (RN27)
+- No card do feed posso compartilhar a publicação sem abri-la.
 - Dado que volto ao app, então a última cidade escolhida continua selecionada.
 
 ---
