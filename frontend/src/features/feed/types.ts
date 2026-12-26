@@ -8,6 +8,8 @@ export type FeedItem = {
   coverUrl: string
   imageCount: number
   createdAt: string
+  likeCount: number
+  likedByMe: boolean
   provider: {
     slug: string
     professionalName: string

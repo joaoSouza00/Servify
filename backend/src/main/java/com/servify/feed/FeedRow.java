@@ -15,6 +15,8 @@ public record FeedRow(
         String coverUrl,
         Long imageCount,
         Instant createdAt,
+        Long likeCount,
+        Long viewerLikes,
         String slug,
         String professionalName,
         String avatarUrl,
@@ -24,6 +26,7 @@ public record FeedRow(
 
     FeedItem toItem() {
         return new FeedItem(id, description, categoryName, priceMin, priceMax, coverUrl, imageCount, createdAt,
+                likeCount, viewerLikes > 0,
                 new FeedItem.Provider(slug, professionalName, avatarUrl, whatsapp, ratingAvg, ratingCount));
     }
 }

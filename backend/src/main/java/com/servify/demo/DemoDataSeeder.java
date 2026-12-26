@@ -5,8 +5,10 @@ import com.servify.auth.dto.RegisterRequest;
 import com.servify.category.CategoryRepository;
 import com.servify.chat.ConversationService;
 import com.servify.demo.DemoCatalog.Provider;
+import com.servify.like.PostLikeService;
 import com.servify.post.PostService;
 import com.servify.post.dto.CreatePostRequest;
+import com.servify.post.dto.PostResponse;
 import com.servify.provider.ProviderProfileService;
 import com.servify.provider.dto.ProviderProfileRequest;
 import com.servify.review.ReviewService;
@@ -43,6 +45,7 @@ public class DemoDataSeeder {
     private final PostService postService;
     private final ReviewService reviewService;
     private final ConversationService conversationService;
+    private final PostLikeService likeService;
     private final JdbcTemplate jdbc;
 
     public DemoDataSeeder(
@@ -53,6 +56,7 @@ public class DemoDataSeeder {
             PostService postService,
             ReviewService reviewService,
             ConversationService conversationService,
+            PostLikeService likeService,
             JdbcTemplate jdbc) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
@@ -61,6 +65,7 @@ public class DemoDataSeeder {
         this.postService = postService;
         this.reviewService = reviewService;
         this.conversationService = conversationService;
+        this.likeService = likeService;
         this.jdbc = jdbc;
     }
 
@@ -86,6 +91,7 @@ public class DemoDataSeeder {
                     new ReviewRequest(review.rating(), review.comment())).id();
             backdate("reviews", id, review.daysAgo());
         }
+        likePosts(providers, clients);
         for (DemoCatalog.Chat chat : DemoCatalog.CHATS) {
             createChat(chat, clients.get(chat.client()), providers.get(chat.provider()), slugs.get(chat.provider()));
         }
@@ -111,6 +117,17 @@ public class DemoDataSeeder {
             backdate("posts", postId, post.daysAgo());
         }
         return slug;
+    }
+
+    /** Quantidades diferentes de curtidas, sempre iguais a cada carga. */
+    private void likePosts(List<UUID> providers, List<UUID> clients) {
+        int index = 0;
+        for (UUID provider : providers) {
+            for (PostResponse post : postService.listByProvider(provider)) {
+                int likes = index++ % (clients.size() + 1);
+                clients.subList(0, likes).forEach(client -> likeService.like(client, post.id()));
+            }
+        }
     }
 
     private void createChat(DemoCatalog.Chat chat, UUID clientId, UUID providerId, String slug) {
