@@ -3,6 +3,7 @@ package com.servify.feed;
 import com.servify.feed.dto.FeedItem;
 import com.servify.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,8 +22,15 @@ public class FeedController {
     @GetMapping("/api/feed")
     public PageResponse<FeedItem> feed(
             @RequestParam(required = false) Short categoryId,
+            @RequestParam(required = false) String city,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return feedService.list(categoryId, page, size);
+        return feedService.list(categoryId, city, page, size);
+    }
+
+    /** US17 — opções do seletor de cidade. */
+    @GetMapping("/api/feed/cities")
+    public List<String> cities() {
+        return feedService.cities();
     }
 }

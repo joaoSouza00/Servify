@@ -8,9 +8,11 @@ import { Icon } from '../components/ui/Icon'
 import { Logo } from '../components/ui/Logo'
 import { Toast } from '../components/ui/Toast'
 import { useAuth } from '../features/auth/AuthContext'
-import { getFeed } from '../features/feed/api'
+import { getFeed, getFeedCities } from '../features/feed/api'
 import { CategoryChips } from '../features/feed/components/CategoryChips'
+import { CitySelect } from '../features/feed/components/CitySelect'
 import { FeedCard, FeedCardSkeleton } from '../features/feed/components/FeedCard'
+import { availableCity, loadCity, saveCity } from '../features/feed/city'
 import type { FeedItem } from '../features/feed/types'
 import { getCategories } from '../features/provider/api'
 import { EmptyState } from '../features/provider/components/EmptyState'
@@ -25,6 +27,8 @@ export function HomePage() {
   const [notice] = useNotice((location.state as { message?: string } | null)?.message ?? null)
   const [categories, setCategories] = useState<Category[]>([])
   const [categoryId, setCategoryId] = useState<number | null>(null)
+  const [cities, setCities] = useState<string[]>([])
+  const [city, setCity] = useState(loadCity)
 
   useEffect(() => {
     let active = true
@@ -33,10 +37,24 @@ export function HomePage() {
       .catch(() => {
         // Sem categorias, o feed continua funcionando sem o filtro.
       })
+    getFeedCities()
+      .then((loaded) => {
+        if (!active) return
+        setCities(loaded)
+        setCity((current) => availableCity(current, loaded))
+      })
+      .catch(() => {
+        if (active) setCity(null)
+      })
     return () => {
       active = false
     }
   }, [])
+
+  function changeCity(next: string | null) {
+    setCity(next)
+    saveCity(next)
+  }
 
   return (
     <div className="flex min-h-svh flex-col bg-slate-50">
@@ -67,13 +85,16 @@ export function HomePage() {
       </header>
 
       <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pt-4 pb-28 lg:px-6 lg:pt-8 lg:pb-12">
-        <h1 className="text-lg font-semibold text-slate-900 lg:text-2xl">Trabalhos recentes</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-lg font-semibold text-slate-900 lg:text-2xl">Trabalhos recentes</h1>
+          {cities.length > 0 && <CitySelect cities={cities} value={city} onChange={changeCity} />}
+        </div>
         {categories.length > 0 && (
           <div className="mt-4 hidden lg:block">
             <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
           </div>
         )}
-        <FeedList key={categoryId ?? 'todas'} categoryId={categoryId} />
+        <FeedList key={`${categoryId}:${city}`} categoryId={categoryId} city={city} />
       </main>
 
       <Toast message={notice} />
@@ -89,7 +110,7 @@ type FeedState = {
   error: string | null
 }
 
-function FeedList({ categoryId }: { categoryId: number | null }) {
+function FeedList({ categoryId, city }: { categoryId: number | null; city: string | null }) {
   const [state, setState] = useState<FeedState>({
     items: [],
     nextPage: 0,
@@ -104,7 +125,7 @@ function FeedList({ categoryId }: { categoryId: number | null }) {
     loading.current = true
     setState((s) => ({ ...s, status: 'loading', error: null }))
     try {
-      const result = await getFeed(page, categoryId)
+      const result = await getFeed(page, categoryId, city)
       setState((s) => ({
         items: page === 0 ? result.content : [...s.items, ...result.content],
         nextPage: result.last ? null : result.page + 1,
@@ -151,9 +172,9 @@ function FeedList({ categoryId }: { categoryId: number | null }) {
         icon={cameraIcon}
         title="Nenhum trabalho por aqui ainda"
         description={
-          categoryId === null
+          categoryId === null && city === null
             ? 'Quando os profissionais publicarem fotos dos serviços, elas aparecem aqui.'
-            : 'Ainda não há publicações nesta categoria.'
+            : 'Ainda não há publicações com esses filtros.'
         }
       />
     )

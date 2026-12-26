@@ -3,6 +3,7 @@ package com.servify.feed;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -85,6 +86,47 @@ class FeedControllerTests {
                 .andExpect(jsonPath("$.content[*].id", hasItem(eletrica)))
                 .andExpect(jsonPath("$.content[*].id", not(hasItem(pintura))))
                 .andExpect(jsonPath("$.content[*].categoryName", everyItem(is("Eletricista"))));
+    }
+
+    @Test
+    void filtraPorCidadeSemDiferenciarAcentosEMaiusculas() throws Exception {
+        String viamao = TestPosts.create(mockMvc, providerIn("Viamão"));
+        String portoAlegre = TestPosts.create(mockMvc, providerIn("Porto Alegre"));
+
+        mockMvc.perform(get("/api/feed").param("city", "VIAMAO").param("size", "50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id", hasItem(viamao)))
+                .andExpect(jsonPath("$.content[*].id", not(hasItem(portoAlegre))));
+    }
+
+    @Test
+    void cidadeNaoProcuraNoBairro() throws Exception {
+        Account provider = providerIn("Porto Alegre");
+        jdbc.update("update provider_profiles set neighborhood = 'Canoas' where slug = ?",
+                TestAccounts.slugOf(mockMvc, provider));
+        String id = TestPosts.create(mockMvc, provider);
+
+        mockMvc.perform(get("/api/feed").param("city", "Canoas").param("size", "50"))
+                .andExpect(jsonPath("$.content[*].id", not(hasItem(id))));
+    }
+
+    @Test
+    void listaCadaCidadeUmaVezESoAsQueTemPublicacao() throws Exception {
+        TestPosts.create(mockMvc, providerIn("Gravataí"));
+        TestPosts.create(mockMvc, providerIn("gravatai"));
+        providerIn("Cidade Sem Post");
+
+        mockMvc.perform(get("/api/feed/cities"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@ =~ /gravata[ií]/i)]", hasSize(1)))
+                .andExpect(jsonPath("$", not(hasItem("Cidade Sem Post"))));
+    }
+
+    private Account providerIn(String city) throws Exception {
+        Account provider = TestAccounts.registerCompleteProvider(mockMvc);
+        jdbc.update("update provider_profiles set city = ? where slug = ?",
+                city, TestAccounts.slugOf(mockMvc, provider));
+        return provider;
     }
 
     @Test

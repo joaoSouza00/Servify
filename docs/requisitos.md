@@ -51,6 +51,7 @@ Agendamento, pagamentos, chat em tempo real (o MVP tem mensagens com atualizaç�
 | RF12 | O prestador deve poder editar e excluir as próprias publicações. | Must |
 | RF13 | O sistema deve exibir um feed paginado de publicações, das mais recentes para as mais antigas. | Must |
 | RF14 | O sistema deve exibir o detalhe de uma publicação. | Must |
+| RF23 | O feed deve poder ser filtrado por cidade, e a última escolha deve ser lembrada no dispositivo. | Should |
 
 ### Avaliações
 | ID | Requisito | Prioridade |
@@ -119,6 +120,7 @@ Agendamento, pagamentos, chat em tempo real (o MVP tem mensagens com atualizaç�
 | RN10 | A faixa de preço é opcional. Quando informada: valores ≥ 0 e preço mínimo ≤ preço máximo. Sem preço, exibe "Sob consulta". |
 | RN11 | Apenas o autor pode editar ou excluir uma publicação. |
 | RN12 | A exclusão de publicação é lógica (soft delete): ela some das listagens, mas permanece no banco para auditoria. |
+| RN27 | O filtro de cidade do feed compara só a cidade do prestador (não o bairro), sem diferenciar maiúsculas nem acentos. O seletor lista apenas cidades com publicações visíveis. |
 
 ### Avaliações
 | ID | Regra |
@@ -278,6 +280,12 @@ Estimativa em story points (Fibonacci). Critérios de aceite no formato Dado / Q
 - A aba Mensagens lista as conversas da mais recente para a mais antiga, com a última mensagem e o número de não lidas. (RN26)
 - Com a conversa aberta, as mensagens novas aparecem em até 5 segundos.
 - Quem não participa da conversa recebe 404. (RN25)
+
+**US17 — Feed da minha cidade** · RF23 · 3 pts
+> Como visitante, quero ver só os trabalhos da minha cidade, para encontrar quem pode me atender.
+
+- Dado que escolho uma cidade, então o feed mostra apenas prestadores dela, junto com o filtro de profissão. (RN27)
+- Dado que volto ao app, então a última cidade escolhida continua selecionada.
 
 ---
 

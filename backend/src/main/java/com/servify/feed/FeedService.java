@@ -3,6 +3,7 @@ package com.servify.feed;
 import com.servify.feed.dto.FeedItem;
 import com.servify.shared.web.PageRequests;
 import com.servify.shared.web.PageResponse;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,9 +20,14 @@ public class FeedService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<FeedItem> list(Short categoryId, int page, int size) {
+    public PageResponse<FeedItem> list(Short categoryId, String city, int page, int size) {
         return PageResponse.from(feedRepository
-                .findFeed(categoryId, PageRequests.of(page, size, MAX_PAGE_SIZE))
+                .findFeed(categoryId, city == null ? "" : city.strip(), PageRequests.of(page, size, MAX_PAGE_SIZE))
                 .map(FeedRow::toItem));
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> cities() {
+        return feedRepository.findCities();
     }
 }
