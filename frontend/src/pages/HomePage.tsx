@@ -18,13 +18,15 @@ import { getCategories } from '../features/provider/api'
 import { EmptyState } from '../features/provider/components/EmptyState'
 import type { Category } from '../features/provider/types'
 import { errorMessage } from '../lib/api'
-import { useNotice } from '../lib/useNotice'
+import { useShare } from '../lib/useShare'
 
 /** Tela 01 · Feed (US07). */
 export function HomePage() {
   const { status } = useAuth()
   const location = useLocation()
-  const [notice] = useNotice((location.state as { message?: string } | null)?.message ?? null)
+  const { notice, share } = useShare(
+    (location.state as { message?: string } | null)?.message ?? null,
+  )
   const [categories, setCategories] = useState<Category[]>([])
   const [categoryId, setCategoryId] = useState<number | null>(null)
   const [cities, setCities] = useState<string[]>([])
@@ -94,7 +96,12 @@ export function HomePage() {
             <CategoryChips categories={categories} selected={categoryId} onSelect={setCategoryId} />
           </div>
         )}
-        <FeedList key={`${categoryId}:${city}`} categoryId={categoryId} city={city} />
+        <FeedList
+          key={`${categoryId}:${city}`}
+          categoryId={categoryId}
+          city={city}
+          onShare={share}
+        />
       </main>
 
       <Toast message={notice} />
@@ -110,7 +117,13 @@ type FeedState = {
   error: string | null
 }
 
-function FeedList({ categoryId, city }: { categoryId: number | null; city: string | null }) {
+type FeedListProps = {
+  categoryId: number | null
+  city: string | null
+  onShare: (path: string, title: string) => void
+}
+
+function FeedList({ categoryId, city, onShare }: FeedListProps) {
   const [state, setState] = useState<FeedState>({
     items: [],
     nextPage: 0,
@@ -185,7 +198,7 @@ function FeedList({ categoryId, city }: { categoryId: number | null; city: strin
       <ul className="mt-4 grid gap-4 md:grid-cols-2 lg:mt-6 lg:grid-cols-3 lg:gap-6">
         {state.items.map((item) => (
           <li key={item.id}>
-            <FeedCard item={item} />
+            <FeedCard item={item} onShare={onShare} />
           </li>
         ))}
         {state.status === 'loading' &&
