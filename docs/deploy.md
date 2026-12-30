@@ -39,7 +39,7 @@ As tabelas são criadas pelo Flyway na primeira vez que a API sobe.
 | `DB_URL` | a URL JDBC do passo 1 |
 | `DB_USER` / `DB_PASSWORD` | usuário e senha do Neon |
 | `CLOUDINARY_URL` | painel do Cloudinary > API Keys (gere uma chave nova para produção) |
-| `FRONTEND_URL` | endereço da Vercel, ex.: `https://servify.vercel.app` (usado no link do e-mail) |
+| `FRONTEND_URL` | endereço da Vercel, sem barra no final: `https://servify-omega.vercel.app` (usado no link do e-mail) |
 | `BREVO_API_KEY` / `MAIL_FROM` | passo 4; sem eles, o link de redefinição só aparece no log |
 
 O `JWT_SECRET` é gerado pelo próprio Render. O `DEMO_DATA` já vem como `true`: na primeira vez que a API

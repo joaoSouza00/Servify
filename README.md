@@ -9,6 +9,10 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 ![React](https://img.shields.io/badge/React-19-61DAFB)
 
+**[Abrir o Servify](https://servify-omega.vercel.app)** · [Documentação da API](https://servify-api-fj5d.onrender.com/swagger-ui)
+
+Para testar com login, use `cliente@servify.demo` ou `prestador@servify.demo`, senha `servify123`. A API usa um plano gratuito e dorme quando fica sem acesso: a primeira abertura pode levar mais de um minuto.
+
 ---
 
 ## O problema
@@ -54,8 +58,8 @@ Todas as telas implementadas estão em [`docs/design/implementado`](docs/design/
 
 - **Contas** — cadastro e login de Cliente ou Prestador, sessão com JWT e refresh token, troca e redefinição de senha por e-mail, exclusão da conta com anonimização dos dados (LGPD)
 - **Perfil profissional** — nome, categoria, cidade, bairro, WhatsApp, bio e foto, com link público próprio (`/p/{slug}`)
-- **Portfólio** — publicações com até 5 fotos, descrição, categoria e faixa de preço; edição e exclusão
-- **Feed** — trabalhos recentes, com filtro por categoria e rolagem contínua
+- **Portfólio** — publicações com até 5 fotos, descrição, categoria e faixa de preço, criadas e editadas no mesmo formato em que aparecem
+- **Feed** — trabalhos recentes, com filtro por categoria e cidade, curtidas, compartilhamento e rolagem contínua
 - **Avaliações** — nota de 1 a 5 com comentário, uma por cliente e prestador, média e distribuição no perfil
 - **Busca** — por palavra-chave (sem diferenciar acentos), categoria, cidade ou bairro e nota mínima
 - **Contato** — botão do WhatsApp com mensagem pronta ou mensagens pela própria plataforma, com contador de não lidas
@@ -103,7 +107,7 @@ Servify/
 - [Modelo de dados](docs/modelo-dados.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/README.md)
 - [Deploy](docs/deploy.md)
-- API: Swagger em `http://localhost:8080/swagger-ui` com a aplicação rodando
+- API: [Swagger](https://servify-api-fj5d.onrender.com/swagger-ui) ou `http://localhost:8080/swagger-ui` com a aplicação rodando
 
 ## Roadmap
 
@@ -116,7 +120,7 @@ Sprints curtas. Entrega do MVP: **01/01/2027**.
 | 2 | até 16/12 | Portfólio: publicação, perfil público e feed (US05–US08) | ✅ Concluída |
 | 3 | 17/12 – 19/12 | Avaliações e reputação (US09–US11) | ✅ Concluída |
 | 4 | 20/12 – 23/12 | Busca, filtros e contato via WhatsApp (US12–US13) | ✅ Concluída |
-| 5 | 27/12 – 30/12 | Exclusão de conta, redefinição de senha, mensagens, feed por cidade, curtidas, Swagger e deploy (US14–US18) | 🟡 Em andamento |
+| 5 | 27/12 – 30/12 | Exclusão de conta, redefinição de senha, mensagens, feed por cidade, curtidas, Swagger e deploy (US14–US18) | ✅ Concluída |
 | Reserva | 31/12 – 01/01 | Ajustes finais e repositório público | 🟡 Em andamento |
 
 **Pós-MVP:** comentários nas publicações, stories por cidade, mensagens em tempo real (WebSocket) e notificações, app mobile (React Native/Expo), busca por geolocalização (PostGIS), agendamento, favoritos.
