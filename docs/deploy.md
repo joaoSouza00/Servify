@@ -44,10 +44,11 @@ As tabelas são criadas pelo Flyway na primeira vez que a API sobe.
 
 O `JWT_SECRET` é gerado pelo próprio Render. O `DEMO_DATA` já vem como `true`: na primeira vez que a API
 sobe, ela cria os prestadores e avaliações fictícios da demonstração (as fotos vão para o Cloudinary).
+Se a carga falhar, a API continua no ar, o motivo vai para o log e ela tenta de novo no próximo início.
 
 3. Depois do deploy, confira:
-   - `https://servify-api.onrender.com/actuator/health` responde `{"status":"UP"}`;
-   - `https://servify-api.onrender.com/swagger-ui` abre a documentação.
+   - `https://servify-api-fj5d.onrender.com/actuator/health` responde `{"status":"UP"}`;
+   - `https://servify-api-fj5d.onrender.com/swagger-ui` abre a documentação.
 
 Se o Render der outro endereço ao serviço, troque o destino do rewrite em `frontend/vercel.json`.
 
