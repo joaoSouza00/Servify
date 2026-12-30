@@ -16,6 +16,7 @@ import com.servify.review.dto.ReviewRequest;
 import com.servify.user.Role;
 import com.servify.user.User;
 import com.servify.user.UserRepository;
+import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -26,11 +27,14 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Cria prestadores, publicações, clientes e avaliações fictícios quando DEMO_DATA=true.
  * Passa pelos mesmos serviços da API, então as regras de negócio valem também aqui.
- * Não faz nada se a conta de demonstração já existir.
+ * Não faz nada se a conta de demonstração já existir. Cria tudo ou nada: se um envio de foto
+ * falhar, nenhuma conta fica pela metade no banco.
  */
 @Component
 @ConditionalOnProperty(name = "servify.demo-data.enabled", havingValue = "true")
@@ -47,6 +51,8 @@ public class DemoDataSeeder {
     private final ConversationService conversationService;
     private final PostLikeService likeService;
     private final JdbcTemplate jdbc;
+    private final EntityManager entityManager;
+    private final TransactionTemplate transaction;
 
     public DemoDataSeeder(
             UserRepository userRepository,
@@ -57,7 +63,9 @@ public class DemoDataSeeder {
             ReviewService reviewService,
             ConversationService conversationService,
             PostLikeService likeService,
-            JdbcTemplate jdbc) {
+            JdbcTemplate jdbc,
+            EntityManager entityManager,
+            PlatformTransactionManager transactionManager) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.authService = authService;
@@ -67,6 +75,8 @@ public class DemoDataSeeder {
         this.conversationService = conversationService;
         this.likeService = likeService;
         this.jdbc = jdbc;
+        this.entityManager = entityManager;
+        this.transaction = new TransactionTemplate(transactionManager);
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -75,7 +85,15 @@ public class DemoDataSeeder {
             return;
         }
         log.info("Criando dados de demonstração...");
+        try {
+            transaction.executeWithoutResult(status -> createAll());
+        } catch (RuntimeException e) {
+            // A demonstração é opcional: sem ela a API continua no ar e tenta de novo na próxima vez que subir.
+            log.error("Não foi possível criar os dados de demonstração.", e);
+        }
+    }
 
+    private void createAll() {
         List<UUID> providers = new ArrayList<>();
         List<String> slugs = new ArrayList<>();
         for (Provider provider : DemoCatalog.PROVIDERS) {
@@ -136,6 +154,7 @@ public class DemoDataSeeder {
         for (DemoCatalog.Line line : lines.subList(1, lines.size())) {
             conversationService.send(line.fromClient() ? clientId : providerId, conversationId, line.text());
         }
+        entityManager.flush();
         // Mantém a ordem das mensagens e as leituras, só leva tudo para o passado.
         jdbc.update("UPDATE messages SET created_at = created_at - make_interval(mins => ?) WHERE conversation_id = ?",
                 chat.minutesAgo(), conversationId);
@@ -151,6 +170,7 @@ public class DemoDataSeeder {
 
     /** Espalha as datas, para o feed e as avaliações não parecerem criados no mesmo minuto. */
     private void backdate(String table, UUID id, int daysAgo) {
+        entityManager.flush();
         jdbc.update("UPDATE " + table + " SET created_at = now() - make_interval(days => ?, hours => ?), "
                 + "updated_at = now() - make_interval(days => ?, hours => ?) WHERE id = ?",
                 daysAgo, id.hashCode() & 7, daysAgo, id.hashCode() & 7, id);
