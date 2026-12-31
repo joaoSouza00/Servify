@@ -6,7 +6,6 @@ import java.util.List;
 /** Conteúdo fictício usado na demonstração. Os números de WhatsApp não existem (faixa 90000). */
 final class DemoCatalog {
 
-    static final String PASSWORD = "servify123";
     static final String CLIENT_EMAIL = "cliente@servify.demo";
     static final String PROVIDER_EMAIL = "prestador@servify.demo";
 
