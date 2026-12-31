@@ -2,6 +2,7 @@ package com.servify.demo;
 
 import com.servify.auth.AuthService;
 import com.servify.auth.dto.RegisterRequest;
+import com.servify.auth.token.TokenService;
 import com.servify.category.CategoryRepository;
 import com.servify.chat.ConversationService;
 import com.servify.demo.DemoCatalog.Provider;
@@ -20,12 +21,15 @@ import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,7 +37,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * Cria prestadores, publicações, clientes e avaliações fictícios quando DEMO_DATA=true.
  * Passa pelos mesmos serviços da API, então as regras de negócio valem também aqui.
- * Não faz nada se a conta de demonstração já existir. Cria tudo ou nada: se um envio de foto
+ * Não recria nada se a conta de demonstração já existir. Cria tudo ou nada: se um envio de foto
  * falhar, nenhuma conta fica pela metade no banco.
  */
 @Component
@@ -53,6 +57,9 @@ public class DemoDataSeeder {
     private final JdbcTemplate jdbc;
     private final EntityManager entityManager;
     private final TransactionTemplate transaction;
+    private final PasswordEncoder passwordEncoder;
+    private final TokenService tokenService;
+    private final String configuredPassword;
 
     public DemoDataSeeder(
             UserRepository userRepository,
@@ -65,7 +72,10 @@ public class DemoDataSeeder {
             PostLikeService likeService,
             JdbcTemplate jdbc,
             EntityManager entityManager,
-            PlatformTransactionManager transactionManager) {
+            PlatformTransactionManager transactionManager,
+            PasswordEncoder passwordEncoder,
+            TokenService tokenService,
+            @Value("${servify.demo-data.password:}") String configuredPassword) {
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.authService = authService;
@@ -77,11 +87,15 @@ public class DemoDataSeeder {
         this.jdbc = jdbc;
         this.entityManager = entityManager;
         this.transaction = new TransactionTemplate(transactionManager);
+        this.passwordEncoder = passwordEncoder;
+        this.tokenService = tokenService;
+        this.configuredPassword = configuredPassword;
     }
 
     @EventListener(ApplicationReadyEvent.class)
     public void seed() {
         if (userRepository.existsByEmail(DemoCatalog.CLIENT_EMAIL)) {
+            updatePasswords();
             return;
         }
         log.info("Criando dados de demonstração...");
@@ -93,16 +107,45 @@ public class DemoDataSeeder {
         }
     }
 
+    /** Trocar DEMO_PASSWORD vale também para as contas que já existem, e encerra as sessões abertas nelas. */
+    private void updatePasswords() {
+        if (configuredPassword.isBlank()) {
+            return;
+        }
+        boolean current = userRepository.findByEmailAndDeletedAtIsNull(DemoCatalog.CLIENT_EMAIL)
+                .map(user -> passwordEncoder.matches(configuredPassword, user.getPasswordHash()))
+                .orElse(false);
+        if (current) {
+            return;
+        }
+        String hash = passwordEncoder.encode(configuredPassword);
+        transaction.executeWithoutResult(status -> demoEmails()
+                .flatMap(email -> userRepository.findByEmailAndDeletedAtIsNull(email).stream())
+                .forEach(user -> {
+                    user.changePassword(hash);
+                    tokenService.revokeAll(user.getId());
+                }));
+        log.info("Senha das contas de demonstração atualizada.");
+    }
+
+    private static Stream<String> demoEmails() {
+        return Stream.concat(
+                DemoCatalog.PROVIDERS.stream().map(Provider::email),
+                DemoCatalog.CLIENTS.stream().map(DemoCatalog.Client::email));
+    }
+
     private void createAll() {
+        // Sem DEMO_PASSWORD, os perfis existem só para consulta: ninguém entra nessas contas.
+        String password = configuredPassword.isBlank() ? UUID.randomUUID().toString() : configuredPassword;
         List<UUID> providers = new ArrayList<>();
         List<String> slugs = new ArrayList<>();
         for (Provider provider : DemoCatalog.PROVIDERS) {
-            UUID userId = register(provider.name(), provider.email(), Role.PROVIDER).getId();
+            UUID userId = register(provider.name(), provider.email(), password, Role.PROVIDER).getId();
             providers.add(userId);
             slugs.add(createProfile(userId, provider));
         }
         List<UUID> clients = DemoCatalog.CLIENTS.stream()
-                .map(client -> register(client.name(), client.email(), Role.CLIENT).getId())
+                .map(client -> register(client.name(), client.email(), password, Role.CLIENT).getId())
                 .toList();
         for (DemoCatalog.Review review : DemoCatalog.REVIEWS) {
             UUID id = reviewService.create(clients.get(review.client()), slugs.get(review.provider()),
@@ -164,8 +207,8 @@ public class DemoDataSeeder {
                 chat.minutesAgo(), chat.minutesAgo(), chat.minutesAgo(), conversationId);
     }
 
-    private User register(String name, String email, Role role) {
-        return authService.register(new RegisterRequest(name, email, DemoCatalog.PASSWORD, role)).user();
+    private User register(String name, String email, String password, Role role) {
+        return authService.register(new RegisterRequest(name, email, password, role)).user();
     }
 
     /** Espalha as datas, para o feed e as avaliações não parecerem criados no mesmo minuto. */

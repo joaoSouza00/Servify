@@ -14,10 +14,14 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 
 @IntegrationTest
-@TestPropertySource(properties = "servify.demo-data.enabled=true")
+@TestPropertySource(properties = {
+        "servify.demo-data.enabled=true", "servify.demo-data.password=" + DemoDataSeederTests.PASSWORD})
 class DemoDataSeederTests {
+
+    static final String PASSWORD = "senhaDaDemo1";
 
     @Autowired
     private MockMvc mockMvc;
@@ -49,11 +53,26 @@ class DemoDataSeederTests {
 
     @Test
     void contaDeDemonstracaoEntra() throws Exception {
-        mockMvc.perform(post("/api/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\": \"%s\", \"password\": \"%s\"}"
-                                .formatted(DemoCatalog.CLIENT_EMAIL, DemoCatalog.PASSWORD)))
-                .andExpect(status().isOk());
+        login(DemoCatalog.CLIENT_EMAIL).andExpect(status().isOk());
+    }
+
+    @Test
+    void senhaConfiguradaSubstituiAAntigaNasContasExistentes() throws Exception {
+        jdbc.update("update users set password_hash = 'senha-antiga' where email like '%@servify.demo'");
+        login(DemoCatalog.PROVIDER_EMAIL).andExpect(status().isUnauthorized());
+
+        seeder.seed();
+
+        login(DemoCatalog.PROVIDER_EMAIL).andExpect(status().isOk());
+        login(DemoCatalog.CLIENT_EMAIL).andExpect(status().isOk());
+        assertThat(jdbc.queryForObject(
+                "select count(*) from users where password_hash = 'senha-antiga'", Integer.class)).isZero();
+    }
+
+    private ResultActions login(String email) throws Exception {
+        return mockMvc.perform(post("/api/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"email\": \"%s\", \"password\": \"%s\"}".formatted(email, PASSWORD)));
     }
 
     @Test
