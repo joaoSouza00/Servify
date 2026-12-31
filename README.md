@@ -121,7 +121,7 @@ Sprints curtas. Entrega do MVP: **01/01/2027**.
 | 3 | 17/12 – 19/12 | Avaliações e reputação (US09–US11) | ✅ Concluída |
 | 4 | 20/12 – 23/12 | Busca, filtros e contato via WhatsApp (US12–US13) | ✅ Concluída |
 | 5 | 27/12 – 30/12 | Exclusão de conta, redefinição de senha, mensagens, feed por cidade, curtidas, Swagger e deploy (US14–US18) | ✅ Concluída |
-| Reserva | 31/12 – 01/01 | Ajustes finais e repositório público | 🟡 Em andamento |
+| Reserva | 31/12 – 01/01 | Ajustes finais e repositório público | ✅ Concluída |
 
 **Pós-MVP:** comentários nas publicações, stories por cidade, mensagens em tempo real (WebSocket) e notificações, app mobile (React Native/Expo), busca por geolocalização (PostGIS), agendamento, favoritos.
 
