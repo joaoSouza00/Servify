@@ -46,6 +46,9 @@ O `JWT_SECRET` é gerado pelo próprio Render. O `DEMO_DATA` já vem como `true`
 sobe, ela cria os prestadores e avaliações fictícios da demonstração (as fotos vão para o Cloudinary).
 Se a carga falhar, a API continua no ar, o motivo vai para o log e ela tenta de novo no próximo início.
 
+O `DEMO_PASSWORD` é a senha das contas fictícias. Escolha uma forte e não a publique. Trocar o valor muda a senha
+das contas que já existem no próximo início da API.
+
 3. Depois do deploy, confira:
    - `https://servify-api-fj5d.onrender.com/actuator/health` responde `{"status":"UP"}`;
    - `https://servify-api-fj5d.onrender.com/swagger-ui` abre a documentação.
